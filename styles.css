@@ -139,6 +139,35 @@ button { cursor: pointer; }
 .metric-card small { font-size: 9.5px; }
 .positive { color: #6b9478; } .negative { color: #c58364; } .neutral { color: #7d8882; }
 
+.level-one-panel { margin-top: 16px; padding: 18px 20px 20px; }
+.level-one-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.level-title { display: flex; align-items: center; gap: 11px; }
+.level-number { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: #eaf2ed; color: var(--green-700); font-family: "Manrope", sans-serif; font-size: 13px; font-weight: 700; }
+.level-title .panel-kicker { margin-bottom: 3px; }
+.level-title h2 { margin: 0; font-family: "Manrope", sans-serif; font-size: 15px; }
+.level-unlock-button { height: 34px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e6ebe7; border-radius: 8px; padding: 0 11px; background: #f7f8f6; color: #89948d; font-size: 10px; font-weight: 700; }
+.level-unlock-button:disabled { cursor: not-allowed; opacity: .8; }
+.level-unlock-button.unlocked { border-color: #d3e4d6; background: #edf5ee; color: #4f795a; cursor: pointer; }
+.level-lock { font-size: 11px; }
+.level-intro { margin: 14px 0 12px; color: #748078; font-size: 11px; line-height: 1.55; }
+.tutorial-guides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.tutorial-guide { display: flex; align-items: flex-start; gap: 9px; border: 1px solid #edf0ed; border-radius: 9px; padding: 10px; background: #fbfcfa; }
+.tutorial-guide-icon { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.guide-light { background: #f7f0d9; color: #bd9144; }
+.guide-water { background: #e8f0ef; color: #668f89; }
+.guide-temperature { background: #f8ece2; color: #cc8660; }
+.tutorial-guide h3 { margin: 1px 0 4px; color: #39473e; font-size: 10px; }
+.tutorial-guide p { margin: 0; color: #89948d; font-size: 8px; line-height: 1.5; }
+.level-objective { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 12px; border-radius: 9px; padding: 11px 12px; background: #f2f6f1; }
+.objective-copy { display: flex; flex-direction: column; gap: 4px; }
+.objective-label { color: #77907d; font-size: 8px; font-weight: 700; letter-spacing: .8px; }
+.objective-copy strong { color: #36493c; font-size: 10px; }
+.objective-progress { flex: 0 0 230px; color: #708078; font-size: 8px; text-align: right; }
+.objective-progress-track { display: block; height: 5px; overflow: hidden; margin-top: 7px; border-radius: 9px; background: #dfe8df; }
+.objective-progress-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: #6c9874; transition: width .25s ease; }
+.level-one-panel.complete .level-objective { background: #edf5ee; }
+.level-one-panel.complete .objective-copy strong { color: #4b7454; }
+
 .greenhouse-panel { margin-top: 16px; overflow: hidden; }
 .scene-status { display: inline-flex; align-items: center; gap: 7px; color: #66836f; font-size: 10px; font-weight: 600; }
 .scene-status i { width: 7px; height: 7px; border-radius: 50%; background: #79a984; box-shadow: 0 0 0 3px #edf5ee; }
@@ -260,6 +289,7 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
 
 @media (max-width: 1100px) {
   .status-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .tutorial-guide p { font-size: 7.5px; }
   .crop-status-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr); }
 }
@@ -276,6 +306,8 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .content { padding: 20px; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .system-panel { min-height: 290px; }
+  .tutorial-guides { grid-template-columns: 1fr; }
+  .tutorial-guide p { font-size: 9px; }
 }
 
 @media (max-width: 560px) {
@@ -285,6 +317,12 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .content { padding: 14px; }
   .status-grid { grid-template-columns: 1fr; gap: 10px; }
   .metric-card { min-height: 108px; }
+  .level-one-panel { margin-top: 10px; padding: 14px; }
+  .level-title h2 { font-size: 13px; }
+  .level-intro { font-size: 10px; }
+  .level-objective { align-items: stretch; flex-direction: column; gap: 10px; }
+  .objective-progress { flex-basis: auto; text-align: left; }
+  .tutorial-guide { padding: 9px; }
   .dashboard-grid { gap: 10px; margin-top: 10px; }
   .greenhouse-panel { margin-top: 10px; }
   .scene-controls { top: 8px; left: 8px; font-size: 7px; }

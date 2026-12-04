@@ -20,6 +20,18 @@ const environmentSummary = document.getElementById("environmentSummary");
 const temperatureTrend = document.getElementById("temperatureTrend");
 const soilMoistureTrend = document.getElementById("soilMoistureTrend");
 const lightLevelTrend = document.getElementById("lightLevelTrend");
+const levelOnePanel = document.querySelector(".level-one-panel");
+const levelTwoButton = document.getElementById("levelTwoButton");
+const levelObjectiveText = document.getElementById("levelObjectiveText");
+const objectiveProgressText = document.getElementById("objectiveProgressText");
+const objectiveProgressBar = document.getElementById("objectiveProgressBar");
+const levelOneProgress = { adjustedControls: new Set(), unlocked: false };
+
+try {
+  levelOneProgress.unlocked = window.localStorage.getItem("green-house-level-2-unlocked") === "true";
+} catch (error) {
+  console.error("Could not restore the Level 2 unlock state.", error);
+}
 
 navItems.forEach((item) => {
   item.addEventListener("click", () => {
@@ -211,6 +223,38 @@ function renderCropStatusCards() {
   cropStatusGrid.replaceChildren(fragment);
 }
 
+function updateLevelOneProgress() {
+  const adjustedCount = levelOneProgress.adjustedControls.size;
+  const thrivingCount = greenhouseCrops.filter((crop) => crop.environmentFit >= 80).length;
+  const thrivingTarget = Math.min(thrivingCount, 3);
+  const progressPercent = (adjustedCount + thrivingTarget) / 6 * 100;
+  const completed = adjustedCount === 3 && thrivingCount >= 3;
+
+  objectiveProgressText.textContent = `${adjustedCount} / 3 controls adjusted · ${thrivingTarget} / 3 crops thriving`;
+  objectiveProgressBar.style.width = `${progressPercent}%`;
+  levelOnePanel.classList.toggle("complete", completed || levelOneProgress.unlocked);
+
+  if (completed && !levelOneProgress.unlocked) {
+    levelOneProgress.unlocked = true;
+    try {
+      window.localStorage.setItem("green-house-level-2-unlocked", "true");
+    } catch (error) {
+      console.error("Could not save the Level 2 unlock state.", error);
+    }
+  }
+
+  if (levelOneProgress.unlocked) {
+    levelObjectiveText.textContent = "Objective complete — you balanced the greenhouse for multiple crops";
+    objectiveProgressText.textContent = "Level 1 complete · Level 2 unlocked";
+    objectiveProgressBar.style.width = "100%";
+    levelTwoButton.disabled = false;
+    levelTwoButton.classList.add("unlocked");
+    levelTwoButton.innerHTML = 'Level 2 <span aria-hidden="true">→</span>';
+    levelTwoButton.setAttribute("aria-label", "Level 2 unlocked");
+    levelOnePanel.classList.add("complete");
+  }
+}
+
 function refreshGreenhouseConditions(markAdjusted = false) {
   greenhouseEnvironment.light = Number(lightControl.value);
   greenhouseEnvironment.moisture = Number(waterControl.value);
@@ -224,6 +268,9 @@ function refreshGreenhouseConditions(markAdjusted = false) {
   temperatureValue.textContent = greenhouseEnvironment.temperature.toFixed(1);
 
   if (markAdjusted) {
+    [lightControl, waterControl, temperatureControl].forEach((control) => {
+      levelOneProgress.adjustedControls.add(control.id);
+    });
     [temperatureTrend, soilMoistureTrend, lightLevelTrend].forEach((trend) => {
       trend.textContent = "Adjusted manually";
       trend.classList.remove("positive", "negative");
@@ -239,6 +286,7 @@ function refreshGreenhouseConditions(markAdjusted = false) {
 
   const cropsInRange = greenhouseCrops.filter((crop) => crop.environmentInRange).length;
   environmentSummary.textContent = `${cropsInRange} / ${greenhouseCrops.length} crops in range`;
+  updateLevelOneProgress();
 }
 
 function selectCrop(cropId) {
@@ -562,13 +610,24 @@ function resizeGreenhouseCanvas() {
 const greenhouseResizeObserver = new ResizeObserver(resizeGreenhouseCanvas);
 greenhouseResizeObserver.observe(greenhouseCanvas);
 
-renderCropStatusCards();
 greenhouseCrops.forEach((crop) => {
   crop.environmentFit = getCropEnvironmentFit(crop);
 });
+renderCropStatusCards();
 refreshGreenhouseConditions();
 [lightControl, waterControl, temperatureControl].forEach((control) => {
-  control.addEventListener("input", () => refreshGreenhouseConditions(true));
+  control.addEventListener("input", () => {
+    if (Number(control.value) !== greenhouseEnvironment[control.id === "lightControl" ? "light" : control.id === "waterControl" ? "moisture" : "temperature"]) {
+      levelOneProgress.adjustedControls.add(control.id);
+    }
+    refreshGreenhouseConditions(true);
+  });
+});
+levelTwoButton.addEventListener("click", () => {
+  if (!levelOneProgress.unlocked) return;
+  toast.textContent = "Level 2 unlocked — new challenges coming soon";
+  toast.classList.add("show");
+  window.setTimeout(() => toast.classList.remove("show"), 2800);
 });
 greenhouseCanvas.addEventListener("pointerdown", () => greenhouseCanvas.focus());
 greenhouseCanvas.addEventListener("click", (event) => {

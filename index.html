@@ -116,6 +116,46 @@
         </article>
       </div>
 
+      <section class="panel level-one-panel" aria-labelledby="levelOneHeading">
+        <div class="level-one-header">
+          <div class="level-title">
+            <span class="level-number">01</span>
+            <div>
+              <p class="panel-kicker">Greenhouse training</p>
+              <h2 id="levelOneHeading">Level 1 · Find the balance</h2>
+            </div>
+          </div>
+          <button class="level-unlock-button" id="levelTwoButton" type="button" disabled>
+            Level 2 <span class="level-lock" aria-hidden="true">🔒</span>
+          </button>
+        </div>
+        <p class="level-intro">Learn how your greenhouse settings affect different crops. Move each control, then tune the conditions until at least three crops are thriving.</p>
+        <div class="tutorial-guides">
+          <article class="tutorial-guide">
+            <span class="tutorial-guide-icon guide-light">☀</span>
+            <div><h3>Light</h3><p>More light supports growth, but each crop has its own ideal lux range.</p></div>
+          </article>
+          <article class="tutorial-guide">
+            <span class="tutorial-guide-icon guide-water">◉</span>
+            <div><h3>Water</h3><p>Soil moisture that is too low or too high can stress your plants.</p></div>
+          </article>
+          <article class="tutorial-guide">
+            <span class="tutorial-guide-icon guide-temperature">°</span>
+            <div><h3>Temperature</h3><p>Adjust the greenhouse climate to suit the crops you are growing.</p></div>
+          </article>
+        </div>
+        <div class="level-objective">
+          <div class="objective-copy">
+            <span class="objective-label">LEVEL 1 OBJECTIVE</span>
+            <strong id="levelObjectiveText">Adjust all three controls and get 3 crops to 80% environmental fit</strong>
+          </div>
+          <div class="objective-progress" id="objectiveProgress" role="status" aria-live="polite">
+            <span id="objectiveProgressText">0 / 3 controls adjusted · 0 / 3 crops thriving</span>
+            <span class="objective-progress-track"><i id="objectiveProgressBar"></i></span>
+          </div>
+        </div>
+      </section>
+
       <article class="panel greenhouse-panel">
         <div class="panel-header">
           <div><p class="panel-kicker">Live view</p><h3>Greenhouse garden</h3></div>
