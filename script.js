@@ -236,6 +236,10 @@ function getCropStage(growth) {
   return "Mature";
 }
 
+function getCropPlantSize(crop) {
+  return crop.baseSize * (.5 + crop.growth / 200);
+}
+
 function getCropHealthStatus(health) {
   if (health < 55) return "Needs care";
   if (health < 75) return "Fair";
@@ -503,9 +507,9 @@ function selectCrop(cropId) {
 
   const previousCrop = cropById.get(selectedCropId);
   const previousCard = cropCardsById.get(selectedCropId);
+  selectedCropId = cropId;
   if (previousCrop && previousCard) refreshCropCard(previousCard, previousCrop);
 
-  selectedCropId = cropId;
   const crop = cropById.get(cropId);
   const card = cropCardsById.get(cropId);
   if (crop && card) refreshCropCard(card, crop);
@@ -1004,7 +1008,7 @@ function drawGreenhouse(timestamp) {
   });
 
   greenhouseCrops.forEach((crop) => {
-    const plantSize = crop.baseSize * (.5 + crop.growth / 200);
+    const plantSize = getCropPlantSize(crop);
     drawPlant(context, crop.x, crop.y, plantSize, sway * (crop.zone === "Zone B" ? 1 : -1), crop.health);
 
     if (crop.id === selectedCropId) {
@@ -1088,10 +1092,13 @@ greenhouseCanvas.addEventListener("click", (event) => {
   const sceneX = (event.clientX - bounds.left) / bounds.width * greenhouseScene.width;
   const sceneY = (event.clientY - bounds.top) / bounds.height * greenhouseScene.height;
   let selectedCrop = null;
-  let nearestDistance = 24;
+  let nearestDistance = Infinity;
   greenhouseCrops.forEach((crop) => {
-    const distance = Math.hypot(crop.x - sceneX, crop.y - sceneY);
-    if (distance < nearestDistance) {
+    const plantSize = getCropPlantSize(crop);
+    const horizontalDistance = (sceneX - crop.x) / 30;
+    const verticalDistance = (sceneY - (crop.y - plantSize * .825)) / (plantSize * .825 + 8);
+    const distance = horizontalDistance * horizontalDistance + verticalDistance * verticalDistance;
+    if (distance <= 1 && distance < nearestDistance) {
       nearestDistance = distance;
       selectedCrop = crop;
     }
