@@ -135,6 +135,7 @@ button { cursor: pointer; }
 .metric-card p { margin: 0 0 5px; color: var(--muted); font-size: 12px; }
 .metric-card h2 { margin: 0 0 4px; font-family: "Manrope", sans-serif; font-size: 25px; }
 .metric-card h2 span { margin-left: 3px; color: #66716c; font-family: "DM Sans"; font-size: 12px; font-weight: 500; }
+.metric-card h2 .metric-reading { margin: 0; color: var(--ink); font-family: "Manrope", sans-serif; font-size: 25px; font-weight: 700; }
 .metric-card small { font-size: 9.5px; }
 .positive { color: #6b9478; } .negative { color: #c58364; } .neutral { color: #7d8882; }
 
@@ -171,6 +172,32 @@ button { cursor: pointer; }
 .crop-health-track { width: 36px; height: 3px; margin-left: auto; }
 .health-fair .crop-health-track i { background: #d3a05f; }
 .health-poor .crop-health-track i { background: #cb7865; }
+
+.environment-controls-panel { margin-top: 16px; }
+.environment-summary { border-radius: 20px; padding: 6px 9px; background: #edf4ee; color: #65816b; font-size: 9px; font-weight: 700; }
+.environment-controls-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px 20px 20px; }
+.environment-control-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; padding: 13px; background: #fff; cursor: pointer; }
+.environment-control-card:focus-within { border-color: #9db8a2; box-shadow: 0 0 0 2px rgba(111,154,123,.12); }
+.environment-control-heading { display: flex; align-items: center; gap: 9px; }
+.control-icon { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; }
+.control-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.control-light { background: #f7f0d9; color: #bd9144; }
+.control-water { background: #e8f0ef; color: #668f89; }
+.control-temperature { background: #f8ece2; color: #cc8660; }
+.control-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.control-copy strong { color: #39473e; font-size: 10px; }
+.control-copy small { margin-top: 3px; color: #9ba69f; font-size: 8px; }
+.environment-control-heading output { color: #476d56; font-family: "Manrope", sans-serif; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.environment-control-card input[type="range"] { width: 100%; height: 5px; margin: 16px 0 6px; accent-color: #4e8065; cursor: pointer; }
+.control-scale { display: flex; justify-content: space-between; color: #a0aaa4; font-size: 8px; }
+.control-hint { margin-top: 9px; color: #8d9991; font-size: 8px; }
+.crop-requirements { display: block; margin-top: 7px; color: #909b94; font-size: 7px; line-height: 1.4; }
+.crop-card-fit { display: flex; justify-content: space-between; margin-top: 6px; color: #89948d; font-size: 8px; }
+.crop-card-fit strong { color: #557961; }
+.fit-low .crop-card-fit strong { color: #bc8557; }
+.fit-track { height: 3px; margin-top: 4px; overflow: hidden; border-radius: 9px; background: #edf1ed; }
+.fit-track i { display: block; width: var(--value); height: 100%; border-radius: inherit; background: #82a886; }
+.fit-low .fit-track i { background: #d5a261; }
 
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, .72fr); gap: 16px; margin-top: 16px; }
 .panel { border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 3px 14px rgba(34,67,52,.025); }
@@ -265,6 +292,10 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .crop-status-section { padding: 14px; }
   .crop-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .crop-status-card { padding: 8px; }
+  .environment-controls-panel { margin-top: 10px; }
+  .environment-controls-grid { grid-template-columns: 1fr; gap: 8px; padding: 12px 14px 14px; }
+  .environment-control-card { padding: 11px; }
+  .environment-control-card input[type="range"] { margin-top: 12px; }
   .devices-panel { margin-top: 10px; }
   .chart-wrap { margin-right: 12px; margin-left: 44px; }
   th:nth-child(2), td:nth-child(2), th:nth-child(5), td:nth-child(5) { display: none; }
