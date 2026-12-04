@@ -25,7 +25,84 @@ const levelTwoButton = document.getElementById("levelTwoButton");
 const levelObjectiveText = document.getElementById("levelObjectiveText");
 const objectiveProgressText = document.getElementById("objectiveProgressText");
 const objectiveProgressBar = document.getElementById("objectiveProgressBar");
+const levelTwoPanel = document.getElementById("levelTwoPanel");
+const levelOneReturnButton = document.getElementById("levelOneReturnButton");
+const levelTwoStatus = document.getElementById("levelTwoStatus");
+const levelTwoTimer = document.getElementById("levelTwoTimer");
+const levelTwoProgressBar = document.getElementById("levelTwoProgressBar");
+const hazardPhaseLabel = document.getElementById("hazardPhaseLabel");
+const activeHazardList = document.getElementById("activeHazardList");
+const waterReserveValue = document.getElementById("waterReserveValue");
+const waterReserveBar = document.getElementById("waterReserveBar");
+const energyReserveValue = document.getElementById("energyReserveValue");
+const energyReserveBar = document.getElementById("energyReserveBar");
+const levelTwoStartButton = document.getElementById("levelTwoStartButton");
+const levelTwoControlsButton = document.getElementById("levelTwoControlsButton");
 const levelOneProgress = { adjustedControls: new Set(), unlocked: false };
+const levelTwoState = {
+  started: false,
+  active: false,
+  complete: false,
+  failed: false,
+  elapsed: 0,
+  duration: 60,
+  phaseDuration: 12,
+  phaseIndex: -1,
+  water: 100,
+  energy: 100,
+  currentHazards: [],
+  cropSnapshot: null,
+  lastUiUpdate: 0
+};
+const levelTwoHazards = {
+  heatwave: {
+    name: "Heatwave",
+    type: "heat",
+    description: "Temperature +5°C · light +2k lux · soil dries by 12%",
+    temperature: 5,
+    light: 2,
+    moisture: -12,
+    waterDrain: .02,
+    energyDrain: .05
+  },
+  drought: {
+    name: "Drought",
+    type: "heat",
+    description: "Temperature +2°C · soil dries by 22% · water use rises",
+    temperature: 2,
+    light: .5,
+    moisture: -22,
+    waterDrain: .12,
+    energyDrain: .01
+  },
+  coldFront: {
+    name: "Cold front",
+    type: "cold",
+    description: "Temperature -6°C · heating demand rises",
+    temperature: -6,
+    light: 0,
+    moisture: 4,
+    waterDrain: 0,
+    energyDrain: .12
+  },
+  overcast: {
+    name: "Overcast skies",
+    type: "overcast",
+    description: "Light -3k lux · soil stays damp",
+    temperature: -1,
+    light: -3,
+    moisture: 5,
+    waterDrain: 0,
+    energyDrain: .03
+  }
+};
+const levelTwoHazardPatterns = [
+  { label: "Pattern 1 of 5", hazards: ["heatwave"] },
+  { label: "Pattern 2 of 5", hazards: ["heatwave", "drought"] },
+  { label: "Pattern 3 of 5", hazards: ["coldFront", "overcast"] },
+  { label: "Pattern 4 of 5", hazards: ["coldFront", "drought"] },
+  { label: "Pattern 5 of 5", hazards: ["heatwave", "overcast"] }
+];
 
 try {
   levelOneProgress.unlocked = window.localStorage.getItem("green-house-level-2-unlocked") === "true";
@@ -249,23 +326,91 @@ function updateLevelOneProgress() {
     objectiveProgressBar.style.width = "100%";
     levelTwoButton.disabled = false;
     levelTwoButton.classList.add("unlocked");
-    levelTwoButton.innerHTML = 'Level 2 <span aria-hidden="true">→</span>';
-    levelTwoButton.setAttribute("aria-label", "Level 2 unlocked");
+    levelTwoButton.innerHTML = 'Play Level 2 <span aria-hidden="true">→</span>';
+    levelTwoButton.setAttribute("aria-label", "Play Level 2");
     levelOnePanel.classList.add("complete");
   }
 }
 
-function refreshGreenhouseConditions(markAdjusted = false) {
-  greenhouseEnvironment.light = Number(lightControl.value);
-  greenhouseEnvironment.moisture = Number(waterControl.value);
-  greenhouseEnvironment.temperature = Number(temperatureControl.value);
+function formatChallengeTime(seconds) {
+  const remaining = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(remaining / 60);
+  const secondsPart = remaining % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(secondsPart).padStart(2, "0")}`;
+}
 
-  lightControlValue.textContent = `${greenhouseEnvironment.light.toFixed(1)}k lux`;
-  waterControlValue.textContent = `${Math.round(greenhouseEnvironment.moisture)}%`;
-  temperatureControlValue.textContent = `${greenhouseEnvironment.temperature.toFixed(1)}°C`;
+function getHazardEffects() {
+  return levelTwoState.currentHazards.reduce((effects, hazardId) => {
+    const hazard = levelTwoHazards[hazardId];
+    effects.temperature += hazard.temperature;
+    effects.light += hazard.light;
+    effects.moisture += hazard.moisture;
+    effects.waterDrain += hazard.waterDrain;
+    effects.energyDrain += hazard.energyDrain;
+    return effects;
+  }, { temperature: 0, light: 0, moisture: 0, waterDrain: 0, energyDrain: 0 });
+}
+
+function applyGreenhouseConditions() {
+  const hazards = levelTwoState.active ? getHazardEffects() : {
+    temperature: 0,
+    light: 0,
+    moisture: 0,
+    waterDrain: 0,
+    energyDrain: 0
+  };
+  const energyFraction = levelTwoState.active ? levelTwoState.energy / 100 : 1;
+  const waterFraction = levelTwoState.active ? levelTwoState.water / 100 : 1;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  greenhouseEnvironment.light = clamp(
+    greenhouseControlSettings.light * (.65 + .35 * energyFraction)
+      - (1 - energyFraction) * 2.5
+      + hazards.light,
+    0,
+    14
+  );
+  greenhouseEnvironment.moisture = clamp(
+    greenhouseControlSettings.moisture + hazards.moisture - (1 - waterFraction) * 18,
+    0,
+    100
+  );
+  greenhouseEnvironment.temperature = clamp(
+    20 + (greenhouseControlSettings.temperature - 20) * (.65 + .35 * energyFraction) + hazards.temperature,
+    10,
+    40
+  );
+
+  greenhouseCrops.forEach((crop) => {
+    crop.environmentFit = getCropEnvironmentFit(crop);
+  });
+}
+
+function refreshEnvironmentReadings(refreshCropCards) {
   lightLevelValue.textContent = greenhouseEnvironment.light.toFixed(1);
   soilMoistureValue.textContent = `${Math.round(greenhouseEnvironment.moisture)}`;
   temperatureValue.textContent = greenhouseEnvironment.temperature.toFixed(1);
+
+  if (refreshCropCards) {
+    greenhouseCrops.forEach((crop) => {
+      const card = cropStatusGrid.querySelector(`[data-crop-id="${crop.id}"]`);
+      if (card) refreshCropCard(card, crop);
+    });
+  }
+
+  const cropsInRange = greenhouseCrops.filter((crop) => crop.environmentInRange).length;
+  environmentSummary.textContent = `${cropsInRange} / ${greenhouseCrops.length} crops in range`;
+  updateLevelOneProgress();
+}
+
+function refreshGreenhouseConditions(markAdjusted = false) {
+  greenhouseControlSettings.light = Number(lightControl.value);
+  greenhouseControlSettings.moisture = Number(waterControl.value);
+  greenhouseControlSettings.temperature = Number(temperatureControl.value);
+
+  lightControlValue.textContent = `${greenhouseControlSettings.light.toFixed(1)}k lux`;
+  waterControlValue.textContent = `${Math.round(greenhouseControlSettings.moisture)}%`;
+  temperatureControlValue.textContent = `${greenhouseControlSettings.temperature.toFixed(1)}°C`;
 
   if (markAdjusted) {
     [temperatureTrend, soilMoistureTrend, lightLevelTrend].forEach((trend) => {
@@ -275,15 +420,8 @@ function refreshGreenhouseConditions(markAdjusted = false) {
     });
   }
 
-  greenhouseCrops.forEach((crop) => {
-    crop.environmentFit = getCropEnvironmentFit(crop);
-    const card = cropStatusGrid.querySelector(`[data-crop-id="${crop.id}"]`);
-    if (card) refreshCropCard(card, crop);
-  });
-
-  const cropsInRange = greenhouseCrops.filter((crop) => crop.environmentInRange).length;
-  environmentSummary.textContent = `${cropsInRange} / ${greenhouseCrops.length} crops in range`;
-  updateLevelOneProgress();
+  applyGreenhouseConditions();
+  refreshEnvironmentReadings(true);
 }
 
 function selectCrop(cropId) {
