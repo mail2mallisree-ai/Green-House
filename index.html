@@ -80,7 +80,7 @@
           </div>
           <div>
             <p>Temperature</p>
-            <h2>24.8<span>°C</span></h2>
+            <h2><span class="metric-reading" id="temperatureValue">24.8</span><span>°C</span></h2>
             <small class="positive">↑ 1.2° from yesterday</small>
           </div>
         </article>
@@ -100,7 +100,7 @@
           </div>
           <div>
             <p>Soil moisture</p>
-            <h2>42<span>%</span></h2>
+            <h2><span class="metric-reading" id="soilMoistureValue">42</span><span>%</span></h2>
             <small class="negative">↓ 3% from yesterday</small>
           </div>
         </article>
@@ -110,7 +110,7 @@
           </div>
           <div>
             <p>Light level</p>
-            <h2>8.2<span>k lux</span></h2>
+            <h2><span class="metric-reading" id="lightLevelValue">8.2</span><span>k lux</span></h2>
             <small class="positive">↑ 0.6k from yesterday</small>
           </div>
         </article>
@@ -135,6 +135,53 @@
           </div>
           <div class="crop-status-grid" id="cropStatusGrid"></div>
         </section>
+      </article>
+
+      <article class="panel environment-controls-panel">
+        <div class="panel-header">
+          <div><p class="panel-kicker">Adjust conditions</p><h3>Environment controls</h3></div>
+          <span class="environment-summary" id="environmentSummary">Checking crop conditions</span>
+        </div>
+        <div class="environment-controls-grid">
+          <label class="environment-control-card" for="lightControl">
+            <span class="environment-control-heading">
+              <span class="control-icon control-light">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2m-3.5-7.5-1.4 1.4m-10.2 10.2-1.4 1.4m0-13 1.4 1.4m10.2 10.2 1.4 1.4"/></svg>
+              </span>
+              <span class="control-copy"><strong>Grow light</strong><small>Light intensity</small></span>
+              <output id="lightControlValue" for="lightControl">8.2k lux</output>
+            </span>
+            <input id="lightControl" type="range" min="0" max="14" step="0.1" value="8.2" aria-label="Grow light intensity">
+            <span class="control-scale"><span>0</span><span>14k lux</span></span>
+            <span class="control-hint">Crop light targets vary by type</span>
+          </label>
+
+          <label class="environment-control-card" for="waterControl">
+            <span class="environment-control-heading">
+              <span class="control-icon control-water">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2S5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13Z"/><path d="M9 16a3 3 0 0 0 3 3"/></svg>
+              </span>
+              <span class="control-copy"><strong>Watering</strong><small>Soil moisture</small></span>
+              <output id="waterControlValue" for="waterControl">42%</output>
+            </span>
+            <input id="waterControl" type="range" min="0" max="100" step="1" value="42" aria-label="Soil moisture level">
+            <span class="control-scale"><span>Dry</span><span>Saturated</span></span>
+            <span class="control-hint">Set the current soil moisture level</span>
+          </label>
+
+          <label class="environment-control-card" for="temperatureControl">
+            <span class="environment-control-heading">
+              <span class="control-icon control-temperature">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.76V5a4 4 0 0 0-8 0v9.76a6 6 0 1 0 8 0Z"/><path d="M10 9v9"/></svg>
+              </span>
+              <span class="control-copy"><strong>Temperature</strong><small>Greenhouse climate</small></span>
+              <output id="temperatureControlValue" for="temperatureControl">24.8°C</output>
+            </span>
+            <input id="temperatureControl" type="range" min="10" max="35" step="0.1" value="24.8" aria-label="Greenhouse temperature">
+            <span class="control-scale"><span>10°C</span><span>35°C</span></span>
+            <span class="control-hint">Crop temperature targets vary</span>
+          </label>
+        </div>
       </article>
 
       <div class="dashboard-grid">
