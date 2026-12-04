@@ -20,6 +20,18 @@ const environmentSummary = document.getElementById("environmentSummary");
 const temperatureTrend = document.getElementById("temperatureTrend");
 const soilMoistureTrend = document.getElementById("soilMoistureTrend");
 const lightLevelTrend = document.getElementById("lightLevelTrend");
+const gameHudLevel = document.getElementById("gameHudLevel");
+const gameHudScore = document.getElementById("gameHudScore");
+const gameHudRemainingTime = document.getElementById("gameHudRemainingTime");
+const gameHudCropHealth = document.getElementById("gameHudCropHealth");
+const gameHudCropHealthDetail = document.getElementById("gameHudCropHealthDetail");
+const gameHudCropHealthTrack = document.getElementById("gameHudCropHealthTrack");
+const gameHudCropHealthBar = document.getElementById("gameHudCropHealthBar");
+const gameHudProgressLabel = document.getElementById("gameHudProgressLabel");
+const gameHudProgressText = document.getElementById("gameHudProgressText");
+const gameHudProgressTrack = document.getElementById("gameHudProgressTrack");
+const gameHudProgressBar = document.getElementById("gameHudProgressBar");
+const gameHudProgressDetail = document.getElementById("gameHudProgressDetail");
 const levelOnePanel = document.querySelector(".level-one-panel");
 const levelTwoButton = document.getElementById("levelTwoButton");
 const levelObjectiveText = document.getElementById("levelObjectiveText");
@@ -28,8 +40,6 @@ const objectiveProgressBar = document.getElementById("objectiveProgressBar");
 const levelTwoPanel = document.getElementById("levelTwoPanel");
 const levelOneReturnButton = document.getElementById("levelOneReturnButton");
 const levelTwoStatus = document.getElementById("levelTwoStatus");
-const levelTwoTimer = document.getElementById("levelTwoTimer");
-const levelTwoProgressBar = document.getElementById("levelTwoProgressBar");
 const hazardPhaseLabel = document.getElementById("hazardPhaseLabel");
 const activeHazardList = document.getElementById("activeHazardList");
 const waterReserveValue = document.getElementById("waterReserveValue");
@@ -39,6 +49,7 @@ const energyReserveBar = document.getElementById("energyReserveBar");
 const levelTwoStartButton = document.getElementById("levelTwoStartButton");
 const levelTwoControlsButton = document.getElementById("levelTwoControlsButton");
 const levelOneProgress = { adjustedControls: new Set(), unlocked: false };
+const gameScore = { points: 0 };
 const levelTwoState = {
   started: false,
   active: false,
@@ -313,6 +324,7 @@ function updateLevelOneProgress() {
   levelOnePanel.classList.toggle("complete", completed || levelOneProgress.unlocked);
 
   if (completed && !levelOneProgress.unlocked) {
+    gameScore.points += 250;
     levelOneProgress.unlocked = true;
     try {
       window.localStorage.setItem("green-house-level-2-unlocked", "true");
@@ -331,6 +343,7 @@ function updateLevelOneProgress() {
     levelTwoButton.setAttribute("aria-label", "Play Level 2");
     levelOnePanel.classList.add("complete");
   }
+  renderGameHud();
 }
 
 function formatChallengeTime(seconds) {
@@ -338,6 +351,48 @@ function formatChallengeTime(seconds) {
   const minutes = Math.floor(remaining / 60);
   const secondsPart = remaining % 60;
   return `${String(minutes).padStart(2, "0")}:${String(secondsPart).padStart(2, "0")}`;
+}
+
+function renderGameHud() {
+  const isLevelTwo = !levelTwoPanel.hidden;
+  const averageHealth = greenhouseCrops.reduce((total, crop) => total + crop.health, 0) / greenhouseCrops.length;
+  const lowestHealth = Math.min(...greenhouseCrops.map((crop) => crop.health));
+  const roundedHealth = Math.round(averageHealth);
+  const progress = isLevelTwo
+    ? levelTwoState.elapsed / levelTwoState.duration * 100
+    : levelOneProgress.unlocked
+      ? 100
+      : (levelOneProgress.adjustedControls.size
+        + Math.min(greenhouseCrops.filter((crop) => crop.environmentFit >= 80).length, 3)) / 6 * 100;
+  const roundedProgress = Math.min(100, Math.round(progress));
+
+  gameHudLevel.textContent = isLevelTwo ? "Level 2" : "Level 1";
+  gameHudScore.textContent = Math.floor(gameScore.points).toLocaleString();
+  gameHudRemainingTime.textContent = isLevelTwo
+    ? formatChallengeTime(levelTwoState.duration - levelTwoState.elapsed)
+    : "No limit";
+  gameHudRemainingTime.setAttribute(
+    "aria-label",
+    isLevelTwo ? `${formatChallengeTime(levelTwoState.duration - levelTwoState.elapsed)} remaining` : "No time limit"
+  );
+  gameHudCropHealth.textContent = String(roundedHealth);
+  gameHudCropHealthDetail.textContent = `Lowest crop: ${Math.round(lowestHealth)}%`;
+  gameHudCropHealthTrack.setAttribute("aria-valuenow", String(roundedHealth));
+  gameHudCropHealthBar.style.width = `${roundedHealth}%`;
+  gameHudCropHealthTrack.parentElement.parentElement.classList.toggle("crop-health-warning", lowestHealth < 55);
+  gameHudProgressLabel.textContent = isLevelTwo ? "Level 2 survival progress" : "Level 1 objective progress";
+  gameHudProgressText.textContent = `${roundedProgress}%`;
+  gameHudProgressTrack.setAttribute("aria-valuenow", String(roundedProgress));
+  gameHudProgressBar.style.width = `${roundedProgress}%`;
+
+  if (isLevelTwo) {
+    gameHudProgressDetail.textContent = `${Math.floor(levelTwoState.elapsed)}s survived · protect all 13 crops`;
+  } else if (levelOneProgress.unlocked) {
+    gameHudProgressDetail.textContent = "Level 1 complete · Level 2 unlocked";
+  } else {
+    const thrivingCount = greenhouseCrops.filter((crop) => crop.environmentFit >= 80).length;
+    gameHudProgressDetail.textContent = `${levelOneProgress.adjustedControls.size}/3 controls adjusted · ${Math.min(thrivingCount, 3)}/3 crops thriving`;
+  }
 }
 
 function getHazardEffects() {
@@ -487,6 +542,7 @@ function updateGreenhousePlayer(deltaTime, timestamp) {
 }
 
 function updateCropGrowth(deltaTime) {
+  let growthEarned = 0;
   greenhouseCrops.forEach((crop) => {
     const fit = crop.environmentFit / 100;
     const healthTrend = levelTwoState.active
@@ -495,9 +551,12 @@ function updateCropGrowth(deltaTime) {
     crop.health = Math.max(0, Math.min(100, crop.health + healthTrend * deltaTime));
 
     if (crop.growth < 100) {
+      const previousGrowth = crop.growth;
       crop.growth = Math.min(100, crop.growth + crop.growthRate * fit * (crop.health / 100) * deltaTime);
+      growthEarned += crop.growth - previousGrowth;
     }
   });
+  gameScore.points += growthEarned * 10;
 }
 
 function renderActiveHazards() {
@@ -537,16 +596,11 @@ function renderActiveHazards() {
 }
 
 function renderLevelTwoStatus() {
-  const remaining = levelTwoState.duration - levelTwoState.elapsed;
-  const progress = levelTwoState.elapsed / levelTwoState.duration * 100;
   const phase = levelTwoHazardPatterns[levelTwoState.phaseIndex];
   const phaseRemaining = levelTwoState.phaseIndex < 0
     ? levelTwoState.phaseDuration
     : levelTwoState.phaseDuration - (levelTwoState.elapsed % levelTwoState.phaseDuration);
 
-  levelTwoTimer.textContent = formatChallengeTime(remaining);
-  levelTwoTimer.setAttribute("aria-label", `${formatChallengeTime(remaining)} remaining`);
-  levelTwoProgressBar.style.width = `${Math.min(100, progress)}%`;
   hazardPhaseLabel.textContent = levelTwoState.active
     ? `${phase.label} · changes in ${Math.ceil(phaseRemaining)}s`
     : levelTwoState.complete
@@ -584,6 +638,7 @@ function renderLevelTwoStatus() {
         : "Start Level 2";
 
   renderActiveHazards();
+  renderGameHud();
 }
 
 function updateLevelTwoChallenge(deltaTime) {
@@ -617,6 +672,7 @@ function updateLevelTwoChallenge(deltaTime) {
   } else if (levelTwoState.elapsed >= levelTwoState.duration) {
     levelTwoState.complete = true;
     levelTwoState.active = false;
+    gameScore.points += 500;
   }
 
   levelTwoState.lastUiUpdate += deltaTime;
@@ -1008,6 +1064,7 @@ renderLevelTwoStatus();
 
 let previousGreenhouseFrame = 0;
 let lastCropCardUpdate = 0;
+let lastHudUpdate = 0;
 function renderGreenhouse(timestamp) {
   const deltaTime = previousGreenhouseFrame
     ? Math.min((timestamp - previousGreenhouseFrame) / 1000, .05)
@@ -1025,6 +1082,10 @@ function renderGreenhouse(timestamp) {
       if (card) refreshCropCard(card, crop);
     });
     lastCropCardUpdate = timestamp;
+  }
+  if (timestamp - lastHudUpdate >= 250) {
+    renderGameHud();
+    lastHudUpdate = timestamp;
   }
   drawGreenhouse(timestamp);
   window.requestAnimationFrame(renderGreenhouse);
