@@ -243,7 +243,7 @@ button { cursor: pointer; }
 #greenhouseCanvas { display: block; width: 100%; height: 100%; }
 #greenhouseCanvas:focus-visible { outline: 3px solid #467b65; outline-offset: -4px; }
 .scene-controls { position: absolute; top: 14px; left: 16px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 7px 9px; background: rgba(255,255,255,.78); color: #567363; font-size: 8px; font-weight: 600; backdrop-filter: blur(5px); }
-.scene-caption { position: absolute; right: 16px; bottom: 14px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 7px 9px; background: rgba(255,255,255,.78); color: #567363; font-size: 8px; font-weight: 700; letter-spacing: .8px; backdrop-filter: blur(5px); }
+.scene-caption { position: absolute; top: 14px; right: 16px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 7px 9px; background: rgba(255,255,255,.78); color: #567363; font-size: 8px; font-weight: 700; letter-spacing: .8px; backdrop-filter: blur(5px); }
 .scene-caption b { margin: 0 4px; color: #a4b1a7; }
 .crop-status-section { border-top: 1px solid var(--line); padding: 16px 20px 20px; }
 .crop-status-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -409,7 +409,7 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .dashboard-grid { gap: 10px; margin-top: 10px; }
   .greenhouse-panel { margin-top: 10px; }
   .scene-controls { top: 8px; left: 8px; font-size: 7px; }
-  .scene-caption { right: 8px; bottom: 8px; font-size: 7px; }
+  .scene-caption { top: 8px; right: 8px; font-size: 7px; }
   .crop-status-section { padding: 14px; }
   .crop-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .crop-status-card { padding: 8px; }
