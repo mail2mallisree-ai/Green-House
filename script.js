@@ -7,6 +7,16 @@ const addDevice = document.getElementById("addDevice");
 const greenhouseCanvas = document.getElementById("greenhouseCanvas");
 const cropStatusGrid = document.getElementById("cropStatusGrid");
 const cropCount = document.getElementById("cropCount");
+const lightControl = document.getElementById("lightControl");
+const waterControl = document.getElementById("waterControl");
+const temperatureControl = document.getElementById("temperatureControl");
+const lightControlValue = document.getElementById("lightControlValue");
+const waterControlValue = document.getElementById("waterControlValue");
+const temperatureControlValue = document.getElementById("temperatureControlValue");
+const temperatureValue = document.getElementById("temperatureValue");
+const soilMoistureValue = document.getElementById("soilMoistureValue");
+const lightLevelValue = document.getElementById("lightLevelValue");
+const environmentSummary = document.getElementById("environmentSummary");
 
 navItems.forEach((item) => {
   item.addEventListener("click", () => {
@@ -52,25 +62,26 @@ dateElement.textContent = now
 const greenhouseContext = greenhouseCanvas.getContext("2d");
 const greenhouseMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const greenhouseScene = { width: 1000, height: 400 };
+const greenhouseEnvironment = { light: 8.2, moisture: 42, temperature: 24.8 };
 const greenhouseBeds = [
   { x: 218, y: 297, w: 215, h: 42, plantSize: 54, count: 5 },
   { x: 460, y: 290, w: 220, h: 50, plantSize: 66, count: 5 },
   { x: 702, y: 297, w: 106, h: 42, plantSize: 53, count: 3 }
 ];
 const cropProfiles = [
-  { name: "Butterhead", health: 94, growth: 73 },
-  { name: "Romaine", health: 86, growth: 48 },
-  { name: "Basil", health: 69, growth: 31 },
-  { name: "Spinach", health: 91, growth: 84 },
-  { name: "Kale", health: 78, growth: 58 },
-  { name: "Cherry tomato", health: 96, growth: 66 },
-  { name: "Sweet pepper", health: 82, growth: 39 },
-  { name: "Cucumber", health: 72, growth: 22 },
-  { name: "Green bean", health: 89, growth: 91 },
-  { name: "Zucchini", health: 49, growth: 52 },
-  { name: "Mint", health: 93, growth: 77 },
-  { name: "Arugula", health: 76, growth: 44 },
-  { name: "Coriander", health: 88, growth: 18 }
+  { name: "Butterhead", health: 94, growth: 73, requirements: { temperature: [16, 22], light: [5, 8], moisture: [55, 75] } },
+  { name: "Romaine", health: 86, growth: 48, requirements: { temperature: [15, 24], light: [6, 10], moisture: [45, 65] } },
+  { name: "Basil", health: 69, growth: 31, requirements: { temperature: [20, 30], light: [7, 12], moisture: [40, 60] } },
+  { name: "Spinach", health: 91, growth: 84, requirements: { temperature: [12, 20], light: [4, 8], moisture: [50, 70] } },
+  { name: "Kale", health: 78, growth: 58, requirements: { temperature: [13, 22], light: [5, 9], moisture: [45, 65] } },
+  { name: "Cherry tomato", health: 96, growth: 66, requirements: { temperature: [20, 28], light: [8, 12], moisture: [50, 70] } },
+  { name: "Sweet pepper", health: 82, growth: 39, requirements: { temperature: [20, 30], light: [7, 11], moisture: [45, 65] } },
+  { name: "Cucumber", health: 72, growth: 22, requirements: { temperature: [20, 28], light: [7, 11], moisture: [60, 80] } },
+  { name: "Green bean", health: 89, growth: 91, requirements: { temperature: [18, 28], light: [6, 10], moisture: [45, 65] } },
+  { name: "Zucchini", health: 49, growth: 52, requirements: { temperature: [18, 28], light: [6, 10], moisture: [50, 70] } },
+  { name: "Mint", health: 93, growth: 77, requirements: { temperature: [15, 24], light: [4, 8], moisture: [55, 75] } },
+  { name: "Arugula", health: 76, growth: 44, requirements: { temperature: [12, 22], light: [4, 8], moisture: [45, 65] } },
+  { name: "Coriander", health: 88, growth: 18, requirements: { temperature: [15, 25], light: [5, 9], moisture: [45, 65] } }
 ];
 let nextCropProfile = 0;
 const greenhouseCrops = greenhouseBeds.flatMap((bed, bedIndex) =>
@@ -83,6 +94,7 @@ const greenhouseCrops = greenhouseBeds.flatMap((bed, bedIndex) =>
       health: profile.health,
       growth: profile.growth,
       growthRate: .018,
+      requirements: profile.requirements,
       x: bed.x + 24 + plantIndex * ((bed.w - 48) / Math.max(1, bed.count - 1)),
       y: bed.y + 10,
       baseSize: bed.plantSize * (1 - (Math.abs(plantIndex - (bed.count - 1) / 2) * .08))
@@ -117,22 +129,48 @@ function getCropHealthStatus(health) {
   return "Healthy";
 }
 
+function getCropEnvironmentFit(crop) {
+  const readings = [
+    { value: greenhouseEnvironment.temperature, range: crop.requirements.temperature, tolerance: 6 },
+    { value: greenhouseEnvironment.light, range: crop.requirements.light, tolerance: 4 },
+    { value: greenhouseEnvironment.moisture, range: crop.requirements.moisture, tolerance: 25 }
+  ];
+  const scores = readings.map(({ value, range, tolerance }) => {
+    if (value >= range[0] && value <= range[1]) return 100;
+    const distance = value < range[0] ? range[0] - value : value - range[1];
+    return Math.max(0, 100 - distance / tolerance * 100);
+  });
+
+  crop.environmentInRange = readings.every(({ value, range }) => value >= range[0] && value <= range[1]);
+  return Math.round(scores.reduce((total, score) => total + score, 0) / scores.length);
+}
+
+function getCropRequirementsText(crop) {
+  const { temperature, light, moisture } = crop.requirements;
+  return `${temperature[0]}–${temperature[1]}°C · ${light[0]}–${light[1]}k lux · ${moisture[0]}–${moisture[1]}% soil`;
+}
+
 function refreshCropCard(card, crop) {
   const growthPercent = Math.floor(crop.growth);
   const healthPercent = Math.round(crop.health);
   const healthStatus = getCropHealthStatus(crop.health);
+  const environmentFit = crop.environmentFit;
   card.querySelector(".crop-stage").textContent = getCropStage(crop.growth);
   card.querySelector(".crop-growth-value").textContent = `${growthPercent}%`;
   card.querySelector(".crop-growth-track i").style.setProperty("--value", `${growthPercent}%`);
+  card.querySelector(".crop-requirements").textContent = getCropRequirementsText(crop);
+  card.querySelector(".crop-fit-value").textContent = `${environmentFit}%`;
+  card.querySelector(".fit-track i").style.setProperty("--value", `${environmentFit}%`);
   card.querySelector(".crop-health-value").textContent = `${healthPercent}%`;
   card.querySelector(".crop-health-track i").style.setProperty("--value", `${healthPercent}%`);
   card.querySelector(".crop-health-label").textContent = healthStatus;
   card.classList.toggle("health-fair", healthStatus === "Fair");
   card.classList.toggle("health-poor", healthStatus === "Needs care");
+  card.classList.toggle("fit-low", environmentFit < 70);
   card.classList.toggle("selected", crop.id === selectedCropId);
   card.setAttribute(
     "aria-label",
-    `${crop.name}, ${crop.zone}, ${getCropStage(crop.growth)}, ${growthPercent}% grown, ${healthPercent}% health, ${healthStatus}`
+    `${crop.name}, ${crop.zone}, ${getCropStage(crop.growth)}, ${growthPercent}% grown, ${healthPercent}% health, ${healthStatus}, environmental fit ${environmentFit}%, ideal ${getCropRequirementsText(crop)}`
   );
   card.setAttribute("aria-pressed", crop.id === selectedCropId ? "true" : "false");
 }
@@ -149,6 +187,9 @@ function createCropCard(crop, index) {
     </span>
     <span class="crop-card-growth"><span class="crop-stage"></span><strong class="crop-growth-value"></strong></span>
     <span class="crop-growth-track"><i></i></span>
+    <span class="crop-requirements"></span>
+    <span class="crop-card-fit"><span>Environment fit</span><strong class="crop-fit-value"></strong></span>
+    <span class="fit-track"><i></i></span>
     <span class="crop-card-health">
       <span class="crop-health-label"></span>
       <span class="crop-health-track"><i></i></span>
@@ -165,6 +206,28 @@ function renderCropStatusCards() {
   const fragment = document.createDocumentFragment();
   greenhouseCrops.forEach((crop, index) => fragment.appendChild(createCropCard(crop, index)));
   cropStatusGrid.replaceChildren(fragment);
+}
+
+function refreshGreenhouseConditions() {
+  greenhouseEnvironment.light = Number(lightControl.value);
+  greenhouseEnvironment.moisture = Number(waterControl.value);
+  greenhouseEnvironment.temperature = Number(temperatureControl.value);
+
+  lightControlValue.textContent = `${greenhouseEnvironment.light.toFixed(1)}k lux`;
+  waterControlValue.textContent = `${Math.round(greenhouseEnvironment.moisture)}%`;
+  temperatureControlValue.textContent = `${greenhouseEnvironment.temperature.toFixed(1)}°C`;
+  lightLevelValue.textContent = greenhouseEnvironment.light.toFixed(1);
+  soilMoistureValue.textContent = `${Math.round(greenhouseEnvironment.moisture)}`;
+  temperatureValue.textContent = greenhouseEnvironment.temperature.toFixed(1);
+
+  greenhouseCrops.forEach((crop) => {
+    crop.environmentFit = getCropEnvironmentFit(crop);
+    const card = cropStatusGrid.querySelector(`[data-crop-id="${crop.id}"]`);
+    if (card) refreshCropCard(card, crop);
+  });
+
+  const cropsInRange = greenhouseCrops.filter((crop) => crop.environmentInRange).length;
+  environmentSummary.textContent = `${cropsInRange} / ${greenhouseCrops.length} crops in range`;
 }
 
 function selectCrop(cropId) {
@@ -230,8 +293,12 @@ function updateGreenhousePlayer(deltaTime, timestamp) {
 
 function updateCropGrowth(deltaTime) {
   greenhouseCrops.forEach((crop) => {
+    const fit = crop.environmentFit / 100;
+    const healthTrend = fit >= .8 ? .004 : fit >= .55 ? -.006 : -.02;
+    crop.health = Math.max(0, Math.min(100, crop.health + healthTrend * deltaTime));
+
     if (crop.growth < 100) {
-      crop.growth = Math.min(100, crop.growth + crop.growthRate * (crop.health / 100) * deltaTime);
+      crop.growth = Math.min(100, crop.growth + crop.growthRate * fit * (crop.health / 100) * deltaTime);
     }
   });
 }
@@ -357,7 +424,9 @@ function drawGreenhouse(timestamp) {
   context.fillStyle = "rgba(255,248,213,.62)";
   context.beginPath();
   context.arc(780, 95, 43, 0, Math.PI * 2);
+  context.globalAlpha = .35 + greenhouseEnvironment.light / 14 * .65;
   context.fill();
+  context.globalAlpha = 1;
 
   context.fillStyle = "#c5d9c1";
   context.beginPath();
@@ -483,6 +552,13 @@ const greenhouseResizeObserver = new ResizeObserver(resizeGreenhouseCanvas);
 greenhouseResizeObserver.observe(greenhouseCanvas);
 
 renderCropStatusCards();
+greenhouseCrops.forEach((crop) => {
+  crop.environmentFit = getCropEnvironmentFit(crop);
+});
+refreshGreenhouseConditions();
+[lightControl, waterControl, temperatureControl].forEach((control) => {
+  control.addEventListener("input", refreshGreenhouseConditions);
+});
 greenhouseCanvas.addEventListener("pointerdown", () => greenhouseCanvas.focus());
 greenhouseCanvas.addEventListener("click", (event) => {
   const bounds = greenhouseCanvas.getBoundingClientRect();
