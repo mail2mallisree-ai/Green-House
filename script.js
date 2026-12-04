@@ -60,7 +60,7 @@ const greenhousePlayer = {
   x: 160,
   y: 374,
   width: 24,
-  height: 36,
+  height: 49,
   speed: 175,
   facing: "down",
   walking: false,
