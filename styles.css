@@ -167,6 +167,44 @@ button { cursor: pointer; }
 .objective-progress-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: #6c9874; transition: width .25s ease; }
 .level-one-panel.complete .level-objective { background: #edf5ee; }
 .level-one-panel.complete .objective-copy strong { color: #4b7454; }
+.level-two-panel[hidden] { display: none; }
+.level-two-panel { margin-top: 16px; padding: 18px 20px 20px; }
+.level-two-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.level-number-two { background: #f7eee2; color: #a87642; }
+.level-return-button, .level-two-controls-button { min-height: 34px; border: 1px solid #e6ebe7; border-radius: 8px; padding: 0 11px; background: #fff; color: #718078; font-size: 9px; font-weight: 700; }
+.level-return-button:hover, .level-two-controls-button:hover { border-color: #b7cbbd; color: var(--green-700); }
+.level-two-objective { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 13px; border-radius: 9px; padding: 12px; background: #f7f3e9; }
+.level-two-objective-copy { display: flex; flex-direction: column; gap: 5px; }
+.level-two-objective-copy strong { color: #624d34; font-size: 10px; }
+.level-two-timer { flex: 0 0 150px; color: #7d684b; font-family: "Manrope", sans-serif; font-size: 17px; font-weight: 700; text-align: right; }
+.level-two-timer-track { display: block; height: 5px; overflow: hidden; margin-top: 5px; border-radius: 9px; background: #e8dfcb; }
+.level-two-timer-track i { display: block; width: 100%; height: 100%; border-radius: inherit; background: #c28b4d; transition: width .25s linear; }
+.level-two-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 16px 0 8px; }
+.level-two-section-heading h3 { margin: 0; color: #39473e; font-size: 10px; }
+.level-two-section-heading > span { color: #9ba69f; font-size: 8px; text-align: right; }
+.active-hazard-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hazard-card, .hazard-empty { min-height: 58px; border: 1px solid #f0e7d8; border-radius: 8px; padding: 10px; background: #fffaf1; }
+.hazard-card { display: flex; align-items: flex-start; gap: 8px; }
+.hazard-indicator { flex: 0 0 7px; width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: #d78a4c; box-shadow: 0 0 0 3px #f7e9d8; }
+.hazard-card.cold .hazard-indicator { background: #6f9ca2; box-shadow: 0 0 0 3px #e4f0ef; }
+.hazard-card.overcast .hazard-indicator { background: #8e98a1; box-shadow: 0 0 0 3px #edf0f2; }
+.hazard-card strong { display: block; color: #725638; font-size: 9px; }
+.hazard-card.cold strong, .hazard-card.overcast strong { color: #53636b; }
+.hazard-card p, .hazard-empty { margin: 4px 0 0; color: #96866f; font-size: 8px; line-height: 1.45; }
+.hazard-empty { grid-column: 1 / -1; display: flex; align-items: center; color: #8d9991; background: #fbfcfa; border-color: #edf0ed; }
+.level-two-resources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.level-two-resource { border: 1px solid #edf0ed; border-radius: 8px; padding: 10px; }
+.level-two-resource > div { display: flex; justify-content: space-between; color: #77847c; font-size: 8px; }
+.level-two-resource strong { color: #526458; font-size: 9px; }
+.resource-track { display: block; height: 5px; overflow: hidden; margin-top: 8px; border-radius: 9px; background: #edf1ed; }
+.resource-track i { display: block; width: 100%; height: 100%; border-radius: inherit; background: #6c9874; transition: width .25s ease, background .25s ease; }
+.level-two-resource.low .resource-track i { background: #d5a261; }
+.level-two-resource.critical .resource-track i { background: #cb7865; }
+.level-two-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.level-two-start-button { min-height: 36px; border: 0; border-radius: 8px; padding: 0 14px; background: var(--green-900); color: #fff; font-size: 10px; font-weight: 700; }
+.level-two-start-button:hover { background: var(--green-700); }
+.level-two-start-button:disabled { background: #84958a; cursor: not-allowed; }
+.level-two-controls-button { background: transparent; }
 
 .greenhouse-panel { margin-top: 16px; overflow: hidden; }
 .scene-status { display: inline-flex; align-items: center; gap: 7px; color: #66836f; font-size: 10px; font-weight: 600; }
@@ -308,6 +346,7 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .system-panel { min-height: 290px; }
   .tutorial-guides { grid-template-columns: 1fr; }
   .tutorial-guide p { font-size: 9px; }
+  .active-hazard-list { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
@@ -318,10 +357,15 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .status-grid { grid-template-columns: 1fr; gap: 10px; }
   .metric-card { min-height: 108px; }
   .level-one-panel { margin-top: 10px; padding: 14px; }
+  .level-two-panel { margin-top: 10px; padding: 14px; }
   .level-title h2 { font-size: 13px; }
   .level-intro { font-size: 10px; }
   .level-objective { align-items: stretch; flex-direction: column; gap: 10px; }
   .objective-progress { flex-basis: auto; text-align: left; }
+  .level-two-objective { align-items: stretch; flex-direction: column; gap: 8px; }
+  .level-two-timer { flex-basis: auto; text-align: left; }
+  .level-two-resources { grid-template-columns: 1fr; gap: 7px; }
+  .level-two-actions { align-items: stretch; flex-direction: column; }
   .tutorial-guide { padding: 9px; }
   .dashboard-grid { gap: 10px; margin-top: 10px; }
   .greenhouse-panel { margin-top: 10px; }

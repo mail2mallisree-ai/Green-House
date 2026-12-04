@@ -156,6 +156,51 @@
         </div>
       </section>
 
+      <section class="panel level-two-panel" id="levelTwoPanel" aria-labelledby="levelTwoHeading" hidden>
+        <div class="level-two-header">
+          <div class="level-title">
+            <span class="level-number level-number-two">02</span>
+            <div>
+              <p class="panel-kicker">Adaptive crop management</p>
+              <h2 id="levelTwoHeading">Level 2 · Weather watch</h2>
+            </div>
+          </div>
+          <button class="level-return-button" id="levelOneReturnButton" type="button">Pause · Level 1</button>
+        </div>
+        <p class="level-intro">Hazards shift every 12 seconds and can overlap. Adjust your controls to keep every crop above 25% health for one minute. Water and energy supplies are limited.</p>
+        <div class="level-two-objective">
+          <div class="level-two-objective-copy">
+            <span class="objective-label">PROTECT ALL 13 CROPS</span>
+            <strong id="levelTwoStatus">Start the challenge to begin the first hazard pattern.</strong>
+          </div>
+          <div class="level-two-timer">
+            <span id="levelTwoTimer" role="timer" aria-label="Challenge time remaining">01:00</span>
+            <span class="level-two-timer-track"><i id="levelTwoProgressBar"></i></span>
+          </div>
+        </div>
+        <div class="level-two-section-heading">
+          <h3>Active environmental hazards</h3>
+          <span id="hazardPhaseLabel">Hazards begin when you start</span>
+        </div>
+        <div class="active-hazard-list" id="activeHazardList" aria-live="polite">
+          <div class="hazard-empty">Start the challenge to reveal incoming conditions.</div>
+        </div>
+        <div class="level-two-resources">
+          <div class="level-two-resource">
+            <div><strong>Water reserve</strong><span id="waterReserveValue">100%</span></div>
+            <span class="resource-track"><i id="waterReserveBar"></i></span>
+          </div>
+          <div class="level-two-resource">
+            <div><strong>Energy reserve</strong><span id="energyReserveValue">100%</span></div>
+            <span class="resource-track"><i id="energyReserveBar"></i></span>
+          </div>
+        </div>
+        <div class="level-two-actions">
+          <button class="level-two-start-button" id="levelTwoStartButton" type="button">Start Level 2</button>
+          <button class="level-two-controls-button" id="levelTwoControlsButton" type="button">Go to greenhouse controls ↓</button>
+        </div>
+      </section>
+
       <article class="panel greenhouse-panel">
         <div class="panel-header">
           <div><p class="panel-kicker">Live view</p><h3>Greenhouse garden</h3></div>
@@ -177,7 +222,7 @@
         </section>
       </article>
 
-      <article class="panel environment-controls-panel">
+      <article class="panel environment-controls-panel" id="environmentControlsPanel" tabindex="-1">
         <div class="panel-header">
           <div><p class="panel-kicker">Adjust conditions</p><h3>Environment controls</h3></div>
           <span class="environment-summary" id="environmentSummary">Checking crop conditions</span>
