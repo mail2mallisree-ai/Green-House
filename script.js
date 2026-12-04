@@ -4,6 +4,7 @@ const sidebar = document.getElementById("sidebar");
 const menuButton = document.getElementById("menuButton");
 const toast = document.getElementById("toast");
 const addDevice = document.getElementById("addDevice");
+const greenhouseCanvas = document.getElementById("greenhouseCanvas");
 
 navItems.forEach((item) => {
   item.addEventListener("click", () => {
@@ -45,3 +46,192 @@ const now = new Date();
 dateElement.textContent = now
   .toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })
   .toUpperCase();
+
+const greenhouseContext = greenhouseCanvas.getContext("2d");
+const greenhouseMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+const greenhouseScene = { width: 1000, height: 400 };
+
+function drawLeaf(context, x, y, angle, scale, color) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(angle);
+  context.scale(scale, scale);
+  context.beginPath();
+  context.moveTo(0, 0);
+  context.quadraticCurveTo(-15, -13, -2, -28);
+  context.quadraticCurveTo(13, -16, 0, 0);
+  context.fillStyle = color;
+  context.fill();
+  context.beginPath();
+  context.moveTo(0, -2);
+  context.lineTo(-2, -23);
+  context.strokeStyle = "rgba(255,255,255,.48)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.restore();
+}
+
+function drawPlant(context, x, y, size, sway) {
+  context.save();
+  context.translate(x, y);
+  context.strokeStyle = "#557b54";
+  context.lineWidth = 3;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(0, 0);
+  context.quadraticCurveTo(sway * 7, -size * .45, sway * 12, -size);
+  context.stroke();
+
+  const topX = sway * 12;
+  const topY = -size;
+  drawLeaf(context, topX, topY + size * .22, -.9 + sway * .15, size / 38, "#75a66d");
+  drawLeaf(context, topX, topY + size * .37, 1.05 + sway * .12, size / 40, "#64945f");
+  drawLeaf(context, topX * .68, topY + size * .56, -.85 + sway * .1, size / 47, "#8bb77b");
+  drawLeaf(context, topX * .68, topY + size * .69, 1 + sway * .1, size / 48, "#6e9e67");
+  drawLeaf(context, topX, topY, -.2, size / 43, "#8ab67b");
+  context.restore();
+}
+
+function drawGreenhouse(timestamp) {
+  const context = greenhouseContext;
+  const { width, height } = greenhouseScene;
+  const sway = greenhouseMotionPreference.matches ? 0 : Math.sin(timestamp / 900);
+
+  context.setTransform(greenhouseCanvas.width / width, 0, 0, greenhouseCanvas.height / height, 0, 0);
+  context.clearRect(0, 0, width, height);
+
+  const sky = context.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#dcebe7");
+  sky.addColorStop(.58, "#eff2df");
+  sky.addColorStop(1, "#d2dfc8");
+  context.fillStyle = sky;
+  context.fillRect(0, 0, width, height);
+
+  context.fillStyle = "rgba(255,248,213,.62)";
+  context.beginPath();
+  context.arc(780, 95, 43, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#c5d9c1";
+  context.beginPath();
+  context.moveTo(0, 215);
+  context.quadraticCurveTo(240, 150, 490, 218);
+  context.quadraticCurveTo(760, 150, 1000, 207);
+  context.lineTo(1000, 400);
+  context.lineTo(0, 400);
+  context.closePath();
+  context.fill();
+
+  context.fillStyle = "rgba(255,255,255,.22)";
+  context.beginPath();
+  context.moveTo(115, 91);
+  context.lineTo(500, 18);
+  context.lineTo(885, 91);
+  context.lineTo(850, 304);
+  context.lineTo(150, 304);
+  context.closePath();
+  context.fill();
+
+  context.strokeStyle = "rgba(255,255,255,.72)";
+  context.lineWidth = 8;
+  context.lineJoin = "round";
+  context.beginPath();
+  context.moveTo(115, 304);
+  context.lineTo(115, 91);
+  context.lineTo(500, 18);
+  context.lineTo(885, 91);
+  context.lineTo(885, 304);
+  context.stroke();
+
+  context.strokeStyle = "rgba(116,151,134,.36)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(500, 18);
+  context.lineTo(500, 304);
+  context.moveTo(307, 55);
+  context.lineTo(307, 304);
+  context.moveTo(693, 55);
+  context.lineTo(693, 304);
+  context.moveTo(119, 177);
+  context.lineTo(881, 177);
+  context.stroke();
+
+  const floor = context.createLinearGradient(0, 290, 0, 400);
+  floor.addColorStop(0, "#b9c9ad");
+  floor.addColorStop(1, "#91aa89");
+  context.fillStyle = floor;
+  context.fillRect(115, 304, 770, 96);
+
+  context.strokeStyle = "rgba(255,255,255,.35)";
+  context.lineWidth = 2;
+  for (let i = 0; i < 7; i += 1) {
+    const startX = 180 + i * 105;
+    context.beginPath();
+    context.moveTo(startX, 304);
+    context.lineTo(500 + (startX - 500) * 1.8, 400);
+    context.stroke();
+  }
+
+  const beds = [
+    { x: 218, y: 297, w: 215, h: 42, plantSize: 54, count: 5 },
+    { x: 460, y: 290, w: 220, h: 50, plantSize: 66, count: 5 },
+    { x: 702, y: 297, w: 106, h: 42, plantSize: 53, count: 3 }
+  ];
+
+  beds.forEach((bed, bedIndex) => {
+    context.fillStyle = "rgba(52,76,53,.12)";
+    context.beginPath();
+    context.ellipse(bed.x + bed.w / 2, bed.y + bed.h + 9, bed.w / 2 + 12, 12, 0, 0, Math.PI * 2);
+    context.fill();
+
+    context.fillStyle = "#9a7958";
+    context.beginPath();
+    context.moveTo(bed.x, bed.y);
+    context.lineTo(bed.x + bed.w, bed.y);
+    context.lineTo(bed.x + bed.w - 8, bed.y + bed.h);
+    context.lineTo(bed.x + 8, bed.y + bed.h);
+    context.closePath();
+    context.fill();
+
+    context.fillStyle = "#594d3f";
+    context.beginPath();
+    context.moveTo(bed.x + 8, bed.y + 4);
+    context.lineTo(bed.x + bed.w - 8, bed.y + 4);
+    context.lineTo(bed.x + bed.w - 13, bed.y + 13);
+    context.lineTo(bed.x + 13, bed.y + 13);
+    context.closePath();
+    context.fill();
+
+    for (let i = 0; i < bed.count; i += 1) {
+      const plantX = bed.x + 24 + i * ((bed.w - 48) / Math.max(1, bed.count - 1));
+      const plantY = bed.y + 10;
+      const plantScale = 1 - (Math.abs(i - (bed.count - 1) / 2) * .08);
+      drawPlant(context, plantX, plantY, bed.plantSize * plantScale, sway * (bedIndex % 2 ? 1 : -1));
+    }
+  });
+
+  context.strokeStyle = "rgba(255,255,255,.58)";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(145, 304);
+  context.lineTo(855, 304);
+  context.stroke();
+}
+
+function resizeGreenhouseCanvas() {
+  const bounds = greenhouseCanvas.getBoundingClientRect();
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  greenhouseCanvas.width = Math.round(bounds.width * pixelRatio);
+  greenhouseCanvas.height = Math.round(bounds.height * pixelRatio);
+  drawGreenhouse(0);
+}
+
+const greenhouseResizeObserver = new ResizeObserver(resizeGreenhouseCanvas);
+greenhouseResizeObserver.observe(greenhouseCanvas);
+
+function renderGreenhouse(timestamp) {
+  drawGreenhouse(timestamp);
+  window.requestAnimationFrame(renderGreenhouse);
+}
+
+window.requestAnimationFrame(renderGreenhouse);
