@@ -50,6 +50,132 @@ dateElement.textContent = now
 const greenhouseContext = greenhouseCanvas.getContext("2d");
 const greenhouseMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const greenhouseScene = { width: 1000, height: 400 };
+const greenhouseBeds = [
+  { x: 218, y: 297, w: 215, h: 42, plantSize: 54, count: 5 },
+  { x: 460, y: 290, w: 220, h: 50, plantSize: 66, count: 5 },
+  { x: 702, y: 297, w: 106, h: 42, plantSize: 53, count: 3 }
+];
+const greenhouseKeys = new Set();
+const greenhousePlayer = {
+  x: 160,
+  y: 374,
+  width: 24,
+  height: 36,
+  speed: 175,
+  facing: "down",
+  walking: false,
+  walkPhase: 0
+};
+
+function playerCollidesAt(x, y) {
+  const playerBounds = {
+    left: x - greenhousePlayer.width / 2,
+    right: x + greenhousePlayer.width / 2,
+    top: y - greenhousePlayer.height,
+    bottom: y - 3
+  };
+
+  if (playerBounds.left < 140 || playerBounds.right > 860 || playerBounds.top < 286 || playerBounds.bottom > 390) {
+    return true;
+  }
+
+  return greenhouseBeds.some((bed) => {
+    const obstacle = {
+      left: bed.x + 5,
+      right: bed.x + bed.w - 5,
+      top: bed.y - bed.plantSize * .82,
+      bottom: bed.y + bed.h
+    };
+
+    return playerBounds.left < obstacle.right
+      && playerBounds.right > obstacle.left
+      && playerBounds.top < obstacle.bottom
+      && playerBounds.bottom > obstacle.top;
+  });
+}
+
+function updateGreenhousePlayer(deltaTime, timestamp) {
+  const horizontal = Number(greenhouseKeys.has("d") || greenhouseKeys.has("arrowright"))
+    - Number(greenhouseKeys.has("a") || greenhouseKeys.has("arrowleft"));
+  const vertical = Number(greenhouseKeys.has("s") || greenhouseKeys.has("arrowdown"))
+    - Number(greenhouseKeys.has("w") || greenhouseKeys.has("arrowup"));
+  const magnitude = Math.hypot(horizontal, vertical) || 1;
+  const moveX = horizontal / magnitude * greenhousePlayer.speed * deltaTime;
+  const moveY = vertical / magnitude * greenhousePlayer.speed * deltaTime;
+  let moved = false;
+
+  if (horizontal !== 0) greenhousePlayer.facing = horizontal < 0 ? "left" : "right";
+  if (vertical !== 0 && horizontal === 0) greenhousePlayer.facing = vertical < 0 ? "up" : "down";
+
+  if (moveX !== 0 && !playerCollidesAt(greenhousePlayer.x + moveX, greenhousePlayer.y)) {
+    greenhousePlayer.x += moveX;
+    moved = true;
+  }
+  if (moveY !== 0 && !playerCollidesAt(greenhousePlayer.x, greenhousePlayer.y + moveY)) {
+    greenhousePlayer.y += moveY;
+    moved = true;
+  }
+
+  greenhousePlayer.walking = moved;
+  if (moved) greenhousePlayer.walkPhase = timestamp / 90;
+}
+
+function drawGreenhousePlayer(context) {
+  const { x, y, facing, walking, walkPhase } = greenhousePlayer;
+  const step = walking && !greenhouseMotionPreference.matches ? Math.sin(walkPhase) * 2 : 0;
+  const sideFacing = facing === "left" || facing === "right";
+  const faceDirection = facing === "left" ? -1 : 1;
+
+  context.save();
+  context.translate(x, y);
+  context.fillStyle = "rgba(54,75,53,.2)";
+  context.beginPath();
+  context.ellipse(0, -1, 16, 5, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.strokeStyle = "#4e5547";
+  context.lineWidth = 5;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(-5, -12);
+  context.lineTo(-6 - step, -3);
+  context.moveTo(5, -12);
+  context.lineTo(6 + step, -3);
+  context.stroke();
+
+  context.fillStyle = "#ead6aa";
+  context.beginPath();
+  context.roundRect(-11, -34, 22, 23, 6);
+  context.fill();
+  context.fillStyle = "#557c62";
+  context.beginPath();
+  context.roundRect(-9, -32, 18, 19, 5);
+  context.fill();
+  context.fillStyle = "#c78e5b";
+  context.beginPath();
+  context.roundRect(-6, -29, 12, 16, 3);
+  context.fill();
+
+  context.fillStyle = "#e7b98c";
+  context.beginPath();
+  context.arc(0, -41, 8, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#554335";
+  context.beginPath();
+  context.arc(0, -44, 8, Math.PI, Math.PI * 2);
+  context.fill();
+  context.fillRect(-8, -44, 16, 4);
+
+  if (facing !== "up") {
+    context.fillStyle = "#4c4037";
+    context.beginPath();
+    context.arc(sideFacing ? faceDirection * 4 : -3, -41, 1, 0, Math.PI * 2);
+    context.arc(sideFacing ? faceDirection * 4 : 3, -41, 1, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  context.restore();
+}
 
 function drawLeaf(context, x, y, angle, scale, color) {
   context.save();
@@ -172,13 +298,7 @@ function drawGreenhouse(timestamp) {
     context.stroke();
   }
 
-  const beds = [
-    { x: 218, y: 297, w: 215, h: 42, plantSize: 54, count: 5 },
-    { x: 460, y: 290, w: 220, h: 50, plantSize: 66, count: 5 },
-    { x: 702, y: 297, w: 106, h: 42, plantSize: 53, count: 3 }
-  ];
-
-  beds.forEach((bed, bedIndex) => {
+  greenhouseBeds.forEach((bed, bedIndex) => {
     context.fillStyle = "rgba(52,76,53,.12)";
     context.beginPath();
     context.ellipse(bed.x + bed.w / 2, bed.y + bed.h + 9, bed.w / 2 + 12, 12, 0, 0, Math.PI * 2);
@@ -216,6 +336,8 @@ function drawGreenhouse(timestamp) {
   context.moveTo(145, 304);
   context.lineTo(855, 304);
   context.stroke();
+
+  drawGreenhousePlayer(context);
 }
 
 function resizeGreenhouseCanvas() {
@@ -229,7 +351,27 @@ function resizeGreenhouseCanvas() {
 const greenhouseResizeObserver = new ResizeObserver(resizeGreenhouseCanvas);
 greenhouseResizeObserver.observe(greenhouseCanvas);
 
+greenhouseCanvas.addEventListener("pointerdown", () => greenhouseCanvas.focus());
+document.addEventListener("keydown", (event) => {
+  if (document.activeElement !== greenhouseCanvas) return;
+
+  const key = event.key.toLowerCase();
+  if (["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"].includes(key)) {
+    event.preventDefault();
+    greenhouseKeys.add(key);
+  }
+});
+document.addEventListener("keyup", (event) => greenhouseKeys.delete(event.key.toLowerCase()));
+greenhouseCanvas.addEventListener("blur", () => greenhouseKeys.clear());
+window.addEventListener("blur", () => greenhouseKeys.clear());
+
+let previousGreenhouseFrame = 0;
 function renderGreenhouse(timestamp) {
+  const deltaTime = previousGreenhouseFrame
+    ? Math.min((timestamp - previousGreenhouseFrame) / 1000, .05)
+    : 0;
+  previousGreenhouseFrame = timestamp;
+  updateGreenhousePlayer(deltaTime, timestamp);
   drawGreenhouse(timestamp);
   window.requestAnimationFrame(renderGreenhouse);
 }

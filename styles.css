@@ -143,6 +143,8 @@ button { cursor: pointer; }
 .scene-status i { width: 7px; height: 7px; border-radius: 50%; background: #79a984; box-shadow: 0 0 0 3px #edf5ee; }
 .greenhouse-canvas-wrap { position: relative; aspect-ratio: 2.5 / 1; min-height: 160px; max-height: 310px; background: #e8f0e9; }
 #greenhouseCanvas { display: block; width: 100%; height: 100%; }
+#greenhouseCanvas:focus-visible { outline: 3px solid #467b65; outline-offset: -4px; }
+.scene-controls { position: absolute; left: 16px; bottom: 14px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 7px 9px; background: rgba(255,255,255,.78); color: #567363; font-size: 8px; font-weight: 600; backdrop-filter: blur(5px); }
 .scene-caption { position: absolute; right: 16px; bottom: 14px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 7px 9px; background: rgba(255,255,255,.78); color: #567363; font-size: 8px; font-weight: 700; letter-spacing: .8px; backdrop-filter: blur(5px); }
 .scene-caption b { margin: 0 4px; color: #a4b1a7; }
 
@@ -233,6 +235,8 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .metric-card { min-height: 108px; }
   .dashboard-grid { gap: 10px; margin-top: 10px; }
   .greenhouse-panel { margin-top: 10px; }
+  .scene-controls { left: 8px; bottom: 8px; font-size: 7px; }
+  .scene-caption { right: 8px; bottom: 8px; font-size: 7px; }
   .devices-panel { margin-top: 10px; }
   .chart-wrap { margin-right: 12px; margin-left: 44px; }
   th:nth-child(2), td:nth-child(2), th:nth-child(5), td:nth-child(5) { display: none; }
