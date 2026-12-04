@@ -508,7 +508,11 @@ function renderActiveHazards() {
     emptyState.className = "hazard-empty";
     emptyState.textContent = levelTwoState.complete
       ? "The greenhouse is stable. No active hazards."
-      : "Start the challenge to reveal incoming conditions.";
+      : levelTwoState.failed
+        ? "A crop reached critical health. Try again with adjusted controls."
+        : levelTwoState.started
+          ? "Challenge paused. Resume to continue managing conditions."
+          : "Start the challenge to reveal incoming conditions.";
     activeHazardList.appendChild(emptyState);
     return;
   }
