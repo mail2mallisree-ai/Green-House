@@ -130,6 +130,7 @@ button { cursor: pointer; }
 .game-hud-key p { margin: 0; color: var(--muted); font-size: 10px; }
 .game-hud-key strong { color: var(--green-900); font-family: "Manrope", sans-serif; font-size: 18px; line-height: 1.15; }
 .game-hud-key strong small { color: #7d8882; font-family: "DM Sans", sans-serif; font-size: 9px; font-weight: 600; }
+.game-hud-key > small { color: #89948d; font-size: 8px; }
 .game-hud-readings { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 10px; }
 .metric-card { min-height: 126px; display: flex; align-items: center; gap: 15px; border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: white; box-shadow: 0 3px 14px rgba(34,67,52,.025); }
 .game-hud-readings .metric-card { min-width: 0; min-height: 112px; gap: 10px; padding: 13px; }
