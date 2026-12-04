@@ -155,6 +155,7 @@ const greenhouseContext = greenhouseCanvas.getContext("2d");
 const greenhouseMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const greenhouseScene = { width: 1000, height: 400 };
 const greenhouseEnvironment = { light: 8.2, moisture: 42, temperature: 24.8 };
+const greenhouseControlSettings = { light: 8.2, moisture: 42, temperature: 24.8 };
 const greenhouseBeds = [
   { x: 218, y: 297, w: 215, h: 42, plantSize: 54, count: 5 },
   { x: 460, y: 290, w: 220, h: 50, plantSize: 66, count: 5 },
@@ -488,13 +489,202 @@ function updateGreenhousePlayer(deltaTime, timestamp) {
 function updateCropGrowth(deltaTime) {
   greenhouseCrops.forEach((crop) => {
     const fit = crop.environmentFit / 100;
-    const healthTrend = fit >= .8 ? .004 : fit >= .55 ? -.006 : -.02;
+    const healthTrend = levelTwoState.active
+      ? fit >= .8 ? .08 : fit >= .65 ? -.04 : fit >= .45 ? -.22 : -.55
+      : fit >= .8 ? .004 : fit >= .55 ? -.006 : -.02;
     crop.health = Math.max(0, Math.min(100, crop.health + healthTrend * deltaTime));
 
     if (crop.growth < 100) {
       crop.growth = Math.min(100, crop.growth + crop.growthRate * fit * (crop.health / 100) * deltaTime);
     }
   });
+}
+
+function renderActiveHazards() {
+  activeHazardList.replaceChildren();
+
+  if (levelTwoState.currentHazards.length === 0) {
+    const emptyState = document.createElement("div");
+    emptyState.className = "hazard-empty";
+    emptyState.textContent = levelTwoState.complete
+      ? "The greenhouse is stable. No active hazards."
+      : "Start the challenge to reveal incoming conditions.";
+    activeHazardList.appendChild(emptyState);
+    return;
+  }
+
+  levelTwoState.currentHazards.forEach((hazardId) => {
+    const hazard = levelTwoHazards[hazardId];
+    const card = document.createElement("article");
+    const indicator = document.createElement("span");
+    const details = document.createElement("div");
+    const name = document.createElement("strong");
+    const description = document.createElement("p");
+
+    card.className = `hazard-card ${hazard.type}`;
+    indicator.className = "hazard-indicator";
+    indicator.setAttribute("aria-hidden", "true");
+    name.textContent = hazard.name;
+    description.textContent = hazard.description;
+    details.append(name, description);
+    card.append(indicator, details);
+    activeHazardList.appendChild(card);
+  });
+}
+
+function renderLevelTwoStatus() {
+  const remaining = levelTwoState.duration - levelTwoState.elapsed;
+  const progress = levelTwoState.elapsed / levelTwoState.duration * 100;
+  const phase = levelTwoHazardPatterns[levelTwoState.phaseIndex];
+  const phaseRemaining = levelTwoState.phaseIndex < 0
+    ? levelTwoState.phaseDuration
+    : levelTwoState.phaseDuration - (levelTwoState.elapsed % levelTwoState.phaseDuration);
+
+  levelTwoTimer.textContent = formatChallengeTime(remaining);
+  levelTwoTimer.setAttribute("aria-label", `${formatChallengeTime(remaining)} remaining`);
+  levelTwoProgressBar.style.width = `${Math.min(100, progress)}%`;
+  hazardPhaseLabel.textContent = levelTwoState.active
+    ? `${phase.label} · changes in ${Math.ceil(phaseRemaining)}s`
+    : levelTwoState.complete
+      ? "Challenge complete"
+      : levelTwoState.failed
+        ? "Challenge ended"
+        : levelTwoState.started
+          ? "Challenge paused"
+          : "Hazards begin when you start";
+  levelTwoStatus.textContent = levelTwoState.active
+    ? "Protect every crop · adapt before the next hazard shift."
+    : levelTwoState.complete
+      ? "All crops survived the changing conditions. Greenhouse protected!"
+      : levelTwoState.failed
+        ? "A crop reached critical health. Retune the controls and try again."
+        : levelTwoState.started
+          ? "Challenge paused. Resume when you are ready."
+          : "Start the challenge to begin the first hazard pattern.";
+
+  waterReserveValue.textContent = `${Math.round(levelTwoState.water)}%`;
+  waterReserveBar.style.width = `${levelTwoState.water}%`;
+  waterReserveBar.parentElement.parentElement.classList.toggle("low", levelTwoState.water < 45);
+  waterReserveBar.parentElement.parentElement.classList.toggle("critical", levelTwoState.water < 20);
+  energyReserveValue.textContent = `${Math.round(levelTwoState.energy)}%`;
+  energyReserveBar.style.width = `${levelTwoState.energy}%`;
+  energyReserveBar.parentElement.parentElement.classList.toggle("low", levelTwoState.energy < 45);
+  energyReserveBar.parentElement.parentElement.classList.toggle("critical", levelTwoState.energy < 20);
+  levelTwoStartButton.disabled = levelTwoState.active;
+  levelTwoStartButton.textContent = levelTwoState.active
+    ? "Challenge in progress"
+    : levelTwoState.started && !levelTwoState.complete && !levelTwoState.failed
+      ? "Resume challenge"
+      : levelTwoState.complete || levelTwoState.failed
+        ? "Try again"
+        : "Start Level 2";
+
+  renderActiveHazards();
+}
+
+function updateLevelTwoChallenge(deltaTime) {
+  if (!levelTwoState.active) return;
+
+  levelTwoState.elapsed = Math.min(levelTwoState.duration, levelTwoState.elapsed + deltaTime);
+  const phaseIndex = Math.min(
+    Math.floor(levelTwoState.elapsed / levelTwoState.phaseDuration),
+    levelTwoHazardPatterns.length - 1
+  );
+  const phaseChanged = phaseIndex !== levelTwoState.phaseIndex;
+  levelTwoState.phaseIndex = phaseIndex;
+  levelTwoState.currentHazards = levelTwoHazardPatterns[phaseIndex].hazards;
+
+  const hazards = getHazardEffects();
+  const waterDrain = .12 + Math.max(0, greenhouseControlSettings.moisture - 45) * .008 + hazards.waterDrain;
+  const energyDrain = .1
+    + greenhouseControlSettings.light * .03
+    + Math.abs(greenhouseControlSettings.temperature - 20) * .012
+    + hazards.energyDrain;
+  levelTwoState.water = Math.max(0, levelTwoState.water - waterDrain * deltaTime);
+  levelTwoState.energy = Math.max(0, levelTwoState.energy - energyDrain * deltaTime);
+
+  applyGreenhouseConditions();
+  updateCropGrowth(deltaTime);
+
+  const criticalCrop = greenhouseCrops.find((crop) => crop.health <= 25);
+  if (criticalCrop) {
+    levelTwoState.failed = true;
+    levelTwoState.active = false;
+  } else if (levelTwoState.elapsed >= levelTwoState.duration) {
+    levelTwoState.complete = true;
+    levelTwoState.active = false;
+  }
+
+  levelTwoState.lastUiUpdate += deltaTime;
+  if (phaseChanged || levelTwoState.lastUiUpdate >= .5 || !levelTwoState.active) {
+    refreshEnvironmentReadings(true);
+    renderLevelTwoStatus();
+    levelTwoState.lastUiUpdate = 0;
+  }
+}
+
+function setLevelTwoPatternFromElapsed() {
+  const phaseIndex = Math.min(
+    Math.floor(levelTwoState.elapsed / levelTwoState.phaseDuration),
+    levelTwoHazardPatterns.length - 1
+  );
+  levelTwoState.phaseIndex = phaseIndex;
+  levelTwoState.currentHazards = levelTwoHazardPatterns[phaseIndex].hazards;
+}
+
+function startLevelTwoChallenge() {
+  if (levelTwoState.cropSnapshot === null) {
+    levelTwoState.cropSnapshot = greenhouseCrops.map((crop) => ({
+      health: crop.health,
+      growth: crop.growth
+    }));
+  } else if (levelTwoState.complete || levelTwoState.failed) {
+    greenhouseCrops.forEach((crop, index) => {
+      crop.health = levelTwoState.cropSnapshot[index].health;
+      crop.growth = levelTwoState.cropSnapshot[index].growth;
+    });
+  }
+
+  levelTwoState.started = true;
+  levelTwoState.active = true;
+  levelTwoState.complete = false;
+  levelTwoState.failed = false;
+  levelTwoState.elapsed = 0;
+  levelTwoState.water = 100;
+  levelTwoState.energy = 100;
+  levelTwoState.lastUiUpdate = 0;
+  setLevelTwoPatternFromElapsed();
+  applyGreenhouseConditions();
+  refreshEnvironmentReadings(true);
+  renderLevelTwoStatus();
+}
+
+function showLevelTwo() {
+  if (!levelOneProgress.unlocked) return;
+
+  levelOnePanel.hidden = true;
+  levelTwoPanel.hidden = false;
+  if (!levelTwoState.started || levelTwoState.complete || levelTwoState.failed) {
+    startLevelTwoChallenge();
+  } else if (!levelTwoState.active) {
+    levelTwoState.active = true;
+    setLevelTwoPatternFromElapsed();
+    applyGreenhouseConditions();
+    refreshEnvironmentReadings(true);
+    renderLevelTwoStatus();
+  }
+  levelTwoPanel.scrollIntoView({ block: "start", behavior: greenhouseMotionPreference.matches ? "auto" : "smooth" });
+}
+
+function showLevelOne() {
+  levelTwoState.active = false;
+  levelTwoState.currentHazards = [];
+  levelTwoPanel.hidden = true;
+  levelOnePanel.hidden = false;
+  applyGreenhouseConditions();
+  refreshEnvironmentReadings(true);
+  renderLevelTwoStatus();
+  levelOnePanel.scrollIntoView({ block: "start", behavior: greenhouseMotionPreference.matches ? "auto" : "smooth" });
 }
 
 function drawGreenhousePlayer(context) {
