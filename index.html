@@ -73,7 +73,23 @@
     </header>
 
     <section class="content">
-      <div class="status-grid">
+      <section class="panel game-hud" aria-label="Game HUD">
+        <div class="game-hud-primary">
+          <div class="game-hud-key">
+            <p>Current level</p>
+            <strong id="gameHudLevel">Level 1</strong>
+          </div>
+          <div class="game-hud-key">
+            <p>Player score</p>
+            <strong><span id="gameHudScore">0</span><small> pts</small></strong>
+          </div>
+          <div class="game-hud-key">
+            <p>Time remaining</p>
+            <strong id="gameHudRemainingTime" role="timer" aria-label="No time limit">No limit</strong>
+          </div>
+        </div>
+
+        <div class="status-grid game-hud-readings">
         <article class="metric-card">
           <div class="metric-icon temperature">
             <svg viewBox="0 0 24 24"><path d="M14 14.76V5a4 4 0 0 0-8 0v9.76a6 6 0 1 0 8 0Z"/><path d="M10 9v9"/></svg>
@@ -85,13 +101,14 @@
           </div>
         </article>
         <article class="metric-card">
-          <div class="metric-icon humidity">
-            <svg viewBox="0 0 24 24"><path d="M12 2S5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13Z"/><path d="M9 16a3 3 0 0 0 3 3"/></svg>
+          <div class="metric-icon crop-health">
+            <svg viewBox="0 0 24 24"><path d="M12 21V11m0 5c-5.3 0-8-3.1-8-8 5.2 0 8 2.8 8 8Zm0-3c0-5.2 3.2-8 8-8 0 5.3-2.8 8-8 8Z"/></svg>
           </div>
           <div>
-            <p>Humidity</p>
-            <h2>68<span>%</span></h2>
-            <small class="neutral">Optimal range</small>
+            <p>Crop health</p>
+            <h2><span class="metric-reading" id="gameHudCropHealth">—</span><span>% avg</span></h2>
+            <small class="neutral" id="gameHudCropHealthDetail">Lowest crop: —%</small>
+            <span class="game-hud-health-track" id="gameHudCropHealthTrack" role="progressbar" aria-label="Average crop health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="gameHudCropHealthBar"></i></span>
           </div>
         </article>
         <article class="metric-card">
@@ -99,7 +116,7 @@
             <svg viewBox="0 0 24 24"><path d="M12 21V10M12 14c-4.2 0-7-2.8-7-7 4.2 0 7 2.8 7 7Zm0-3c3.3 0 5.5-2.2 5.5-5.5C14.2 5.5 12 7.7 12 11Z"/></svg>
           </div>
           <div>
-            <p>Soil moisture</p>
+            <p>Water level</p>
             <h2><span class="metric-reading" id="soilMoistureValue">42</span><span>%</span></h2>
             <small class="negative" id="soilMoistureTrend">↓ 3% from yesterday</small>
           </div>
@@ -114,7 +131,19 @@
             <small class="positive" id="lightLevelTrend">↑ 0.6k from yesterday</small>
           </div>
         </article>
-      </div>
+        </div>
+
+        <div class="game-hud-progress">
+          <div class="game-hud-progress-copy">
+            <span id="gameHudProgressLabel">Level 1 objective progress</span>
+            <strong id="gameHudProgressText">0%</strong>
+          </div>
+          <div class="game-hud-progress-track" id="gameHudProgressTrack" role="progressbar" aria-labelledby="gameHudProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i id="gameHudProgressBar"></i>
+          </div>
+          <small id="gameHudProgressDetail">Adjust the environment controls and improve crop conditions.</small>
+        </div>
+      </section>
 
       <section class="panel level-one-panel" aria-labelledby="levelOneHeading">
         <div class="level-one-header">
@@ -172,10 +201,6 @@
           <div class="level-two-objective-copy">
             <span class="objective-label">PROTECT ALL 13 CROPS</span>
             <strong id="levelTwoStatus" role="status" aria-live="polite">Start the challenge to begin the first hazard pattern.</strong>
-          </div>
-          <div class="level-two-timer">
-            <span id="levelTwoTimer" role="timer" aria-label="Challenge time remaining">01:00</span>
-            <span class="level-two-timer-track"><i id="levelTwoProgressBar"></i></span>
           </div>
         </div>
         <div class="level-two-section-heading">
