@@ -172,6 +172,10 @@ dateElement.textContent = now
 const greenhouseContext = greenhouseCanvas.getContext("2d");
 const greenhouseMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const greenhouseScene = { width: 1000, height: 400 };
+const greenhouseBackgroundCanvas = document.createElement("canvas");
+greenhouseBackgroundCanvas.width = greenhouseScene.width;
+greenhouseBackgroundCanvas.height = greenhouseScene.height;
+const greenhouseBackgroundContext = greenhouseBackgroundCanvas.getContext("2d");
 const greenhouseEnvironment = { light: 8.2, moisture: 42, temperature: 24.8 };
 const greenhouseControlSettings = { light: 8.2, moisture: 42, temperature: 24.8 };
 const greenhouseBeds = [
@@ -899,12 +903,9 @@ function drawPlant(context, x, y, size, sway, health) {
   context.restore();
 }
 
-function drawGreenhouse(timestamp) {
-  const context = greenhouseContext;
+function drawGreenhouseBackground() {
+  const context = greenhouseBackgroundContext;
   const { width, height } = greenhouseScene;
-  const sway = greenhouseMotionPreference.matches ? 0 : Math.sin(timestamp / 900);
-
-  context.setTransform(greenhouseCanvas.width / width, 0, 0, greenhouseCanvas.height / height, 0, 0);
   context.clearRect(0, 0, width, height);
 
   const sky = context.createLinearGradient(0, 0, 0, height);
@@ -913,13 +914,6 @@ function drawGreenhouse(timestamp) {
   sky.addColorStop(1, "#d2dfc8");
   context.fillStyle = sky;
   context.fillRect(0, 0, width, height);
-
-  context.fillStyle = "rgba(255,248,213,.62)";
-  context.beginPath();
-  context.arc(780, 95, 43, 0, Math.PI * 2);
-  context.globalAlpha = .35 + greenhouseEnvironment.light / 14 * .65;
-  context.fill();
-  context.globalAlpha = 1;
 
   context.fillStyle = "#c5d9c1";
   context.beginPath();
@@ -980,7 +974,6 @@ function drawGreenhouse(timestamp) {
     context.lineTo(500 + (startX - 500) * 1.8, 400);
     context.stroke();
   }
-
   greenhouseBeds.forEach((bed) => {
     context.fillStyle = "rgba(52,76,53,.12)";
     context.beginPath();
@@ -1006,6 +999,23 @@ function drawGreenhouse(timestamp) {
     context.fill();
 
   });
+}
+
+function drawGreenhouse(timestamp) {
+  const context = greenhouseContext;
+  const { width, height } = greenhouseScene;
+  const sway = greenhouseMotionPreference.matches ? 0 : Math.sin(timestamp / 900);
+
+  context.setTransform(greenhouseCanvas.width / width, 0, 0, greenhouseCanvas.height / height, 0, 0);
+  context.clearRect(0, 0, width, height);
+  context.drawImage(greenhouseBackgroundCanvas, 0, 0, width, height);
+
+  context.fillStyle = "rgba(255,248,213,.62)";
+  context.beginPath();
+  context.arc(780, 95, 43, 0, Math.PI * 2);
+  context.globalAlpha = .35 + greenhouseEnvironment.light / 14 * .65;
+  context.fill();
+  context.globalAlpha = 1;
 
   greenhouseCrops.forEach((crop) => {
     const plantSize = getCropPlantSize(crop);
