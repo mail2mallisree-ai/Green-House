@@ -67,7 +67,7 @@ const cropProfiles = [
   { name: "Sweet pepper", health: 82, growth: 39 },
   { name: "Cucumber", health: 72, growth: 22 },
   { name: "Green bean", health: 89, growth: 91 },
-  { name: "Zucchini", health: 63, growth: 52 },
+  { name: "Zucchini", health: 49, growth: 52 },
   { name: "Mint", health: 93, growth: 77 },
   { name: "Arugula", health: 76, growth: 44 },
   { name: "Coriander", health: 88, growth: 18 }
