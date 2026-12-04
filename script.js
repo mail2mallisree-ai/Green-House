@@ -214,6 +214,8 @@ const greenhouseCrops = greenhouseBeds.flatMap((bed, bedIndex) =>
     return crop;
   })
 );
+const cropById = new Map(greenhouseCrops.map((crop) => [crop.id, crop]));
+const cropCardsById = new Map();
 const greenhouseKeys = new Set();
 let selectedCropId = null;
 const greenhousePlayer = {
@@ -315,7 +317,12 @@ function createCropCard(crop, index) {
 function renderCropStatusCards() {
   cropCount.textContent = `${greenhouseCrops.length} crops monitored`;
   const fragment = document.createDocumentFragment();
-  greenhouseCrops.forEach((crop, index) => fragment.appendChild(createCropCard(crop, index)));
+  cropCardsById.clear();
+  greenhouseCrops.forEach((crop, index) => {
+    const card = createCropCard(crop, index);
+    cropCardsById.set(crop.id, card);
+    fragment.appendChild(card);
+  });
   cropStatusGrid.replaceChildren(fragment);
 }
 
@@ -460,7 +467,7 @@ function refreshEnvironmentReadings(refreshCropCards) {
 
   if (refreshCropCards) {
     greenhouseCrops.forEach((crop) => {
-      const card = cropStatusGrid.querySelector(`[data-crop-id="${crop.id}"]`);
+      const card = cropCardsById.get(crop.id);
       if (card) refreshCropCard(card, crop);
     });
   }
@@ -492,11 +499,16 @@ function refreshGreenhouseConditions(markAdjusted = false) {
 }
 
 function selectCrop(cropId) {
+  if (selectedCropId === cropId) return;
+
+  const previousCrop = cropById.get(selectedCropId);
+  const previousCard = cropCardsById.get(selectedCropId);
+  if (previousCrop && previousCard) refreshCropCard(previousCard, previousCrop);
+
   selectedCropId = cropId;
-  cropStatusGrid.querySelectorAll(".crop-status-card").forEach((card) => {
-    const crop = greenhouseCrops.find((item) => item.id === card.dataset.cropId);
-    if (crop) refreshCropCard(card, crop);
-  });
+  const crop = cropById.get(cropId);
+  const card = cropCardsById.get(cropId);
+  if (crop && card) refreshCropCard(card, crop);
 }
 
 function playerCollidesAt(x, y) {
@@ -1075,12 +1087,17 @@ greenhouseCanvas.addEventListener("click", (event) => {
   const bounds = greenhouseCanvas.getBoundingClientRect();
   const sceneX = (event.clientX - bounds.left) / bounds.width * greenhouseScene.width;
   const sceneY = (event.clientY - bounds.top) / bounds.height * greenhouseScene.height;
-  const selectedCrop = greenhouseCrops
-    .map((crop) => ({ crop, distance: Math.hypot(crop.x - sceneX, crop.y - sceneY) }))
-    .filter(({ distance }) => distance < 24)
-    .sort((a, b) => a.distance - b.distance)[0];
+  let selectedCrop = null;
+  let nearestDistance = 24;
+  greenhouseCrops.forEach((crop) => {
+    const distance = Math.hypot(crop.x - sceneX, crop.y - sceneY);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      selectedCrop = crop;
+    }
+  });
 
-  if (selectedCrop) selectCrop(selectedCrop.crop.id);
+  if (selectedCrop) selectCrop(selectedCrop.id);
 });
 cropStatusGrid.addEventListener("click", (event) => {
   const card = event.target.closest(".crop-status-card");
@@ -1116,7 +1133,7 @@ function renderGreenhouse(timestamp) {
   }
   if (timestamp - lastCropCardUpdate >= 1000) {
     greenhouseCrops.forEach((crop) => {
-      const card = cropStatusGrid.querySelector(`[data-crop-id="${crop.id}"]`);
+      const card = cropCardsById.get(crop.id);
       if (card) refreshCropCard(card, crop);
     });
     lastCropCardUpdate = timestamp;
