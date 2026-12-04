@@ -17,6 +17,9 @@ const temperatureValue = document.getElementById("temperatureValue");
 const soilMoistureValue = document.getElementById("soilMoistureValue");
 const lightLevelValue = document.getElementById("lightLevelValue");
 const environmentSummary = document.getElementById("environmentSummary");
+const temperatureTrend = document.getElementById("temperatureTrend");
+const soilMoistureTrend = document.getElementById("soilMoistureTrend");
+const lightLevelTrend = document.getElementById("lightLevelTrend");
 
 navItems.forEach((item) => {
   item.addEventListener("click", () => {
@@ -208,7 +211,7 @@ function renderCropStatusCards() {
   cropStatusGrid.replaceChildren(fragment);
 }
 
-function refreshGreenhouseConditions() {
+function refreshGreenhouseConditions(markAdjusted = false) {
   greenhouseEnvironment.light = Number(lightControl.value);
   greenhouseEnvironment.moisture = Number(waterControl.value);
   greenhouseEnvironment.temperature = Number(temperatureControl.value);
@@ -219,6 +222,14 @@ function refreshGreenhouseConditions() {
   lightLevelValue.textContent = greenhouseEnvironment.light.toFixed(1);
   soilMoistureValue.textContent = `${Math.round(greenhouseEnvironment.moisture)}`;
   temperatureValue.textContent = greenhouseEnvironment.temperature.toFixed(1);
+
+  if (markAdjusted) {
+    [temperatureTrend, soilMoistureTrend, lightLevelTrend].forEach((trend) => {
+      trend.textContent = "Adjusted manually";
+      trend.classList.remove("positive", "negative");
+      trend.classList.add("neutral");
+    });
+  }
 
   greenhouseCrops.forEach((crop) => {
     crop.environmentFit = getCropEnvironmentFit(crop);
@@ -557,7 +568,7 @@ greenhouseCrops.forEach((crop) => {
 });
 refreshGreenhouseConditions();
 [lightControl, waterControl, temperatureControl].forEach((control) => {
-  control.addEventListener("input", refreshGreenhouseConditions);
+  control.addEventListener("input", () => refreshGreenhouseConditions(true));
 });
 greenhouseCanvas.addEventListener("pointerdown", () => greenhouseCanvas.focus());
 greenhouseCanvas.addEventListener("click", (event) => {
