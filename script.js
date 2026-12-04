@@ -393,7 +393,11 @@ function renderGameHud() {
   gameHudProgressBar.style.width = `${roundedProgress}%`;
 
   if (isLevelTwo) {
-    gameHudProgressDetail.textContent = `${Math.floor(levelTwoState.elapsed)}s survived · protect all 13 crops`;
+    gameHudProgressDetail.textContent = levelTwoState.complete
+      ? "Level complete · all 13 crops survived"
+      : levelTwoState.failed
+        ? `Failed after ${Math.floor(levelTwoState.elapsed)}s · ${levelTwoState.failedCropName || "A crop"} reached critical health`
+        : `${Math.floor(levelTwoState.elapsed)}s survived · protect all 13 crops`;
   } else if (levelOneProgress.unlocked) {
     gameHudProgressDetail.textContent = "Level 1 complete · Level 2 unlocked";
   } else {
