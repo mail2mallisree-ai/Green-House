@@ -147,6 +147,30 @@ button { cursor: pointer; }
 .scene-controls { position: absolute; top: 14px; left: 16px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 7px 9px; background: rgba(255,255,255,.78); color: #567363; font-size: 8px; font-weight: 600; backdrop-filter: blur(5px); }
 .scene-caption { position: absolute; right: 16px; bottom: 14px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; padding: 7px 9px; background: rgba(255,255,255,.78); color: #567363; font-size: 8px; font-weight: 700; letter-spacing: .8px; backdrop-filter: blur(5px); }
 .scene-caption b { margin: 0 4px; color: #a4b1a7; }
+.crop-status-section { border-top: 1px solid var(--line); padding: 16px 20px 20px; }
+.crop-status-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.crop-status-header h4 { margin: 0; font-family: "Manrope", sans-serif; font-size: 12px; }
+.crop-status-header > span { color: #94a099; font-size: 9px; }
+.crop-status-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.crop-status-card { min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 10px; background: #fff; color: var(--ink); text-align: left; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease; }
+.crop-status-card:hover { border-color: #b7cbbd; }
+.crop-status-card.selected { border-color: #6f9a7b; background: #f7faf6; box-shadow: 0 0 0 2px rgba(111,154,123,.12); }
+.crop-status-card:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; }
+.crop-card-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.crop-index { flex: 0 0 24px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: #edf3e9; color: #638368; font-size: 8px; font-weight: 700; }
+.crop-card-name { display: flex; flex-direction: column; min-width: 0; }
+.crop-card-name strong { overflow: hidden; color: #39473e; font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.crop-card-name small { margin-top: 2px; color: #9ba69f; font-size: 8px; }
+.crop-card-growth { display: flex; justify-content: space-between; gap: 6px; margin-top: 9px; color: #7d8882; font-size: 8px; }
+.crop-card-growth strong { color: #4c6855; font-size: 8px; }
+.crop-growth-track, .crop-health-track { height: 4px; overflow: hidden; border-radius: 9px; background: #edf1ed; }
+.crop-growth-track { margin-top: 5px; }
+.crop-growth-track i, .crop-health-track i { display: block; width: var(--value); height: 100%; border-radius: inherit; background: #79a27c; transition: width .3s ease; }
+.crop-card-health { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #89948d; font-size: 8px; }
+.crop-card-health strong { margin-left: auto; color: #57675e; font-size: 8px; }
+.crop-health-track { width: 36px; height: 3px; margin-left: auto; }
+.health-fair .crop-health-track i { background: #d3a05f; }
+.health-poor .crop-health-track i { background: #cb7865; }
 
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, .72fr); gap: 16px; margin-top: 16px; }
 .panel { border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 3px 14px rgba(34,67,52,.025); }
@@ -209,6 +233,7 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
 
 @media (max-width: 1100px) {
   .status-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .crop-status-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr); }
 }
 
@@ -237,6 +262,9 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .greenhouse-panel { margin-top: 10px; }
   .scene-controls { top: 8px; left: 8px; font-size: 7px; }
   .scene-caption { right: 8px; bottom: 8px; font-size: 7px; }
+  .crop-status-section { padding: 14px; }
+  .crop-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .crop-status-card { padding: 8px; }
   .devices-panel { margin-top: 10px; }
   .chart-wrap { margin-right: 12px; margin-left: 44px; }
   th:nth-child(2), td:nth-child(2), th:nth-child(5), td:nth-child(5) { display: none; }

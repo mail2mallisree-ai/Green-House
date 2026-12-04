@@ -5,6 +5,8 @@ const menuButton = document.getElementById("menuButton");
 const toast = document.getElementById("toast");
 const addDevice = document.getElementById("addDevice");
 const greenhouseCanvas = document.getElementById("greenhouseCanvas");
+const cropStatusGrid = document.getElementById("cropStatusGrid");
+const cropCount = document.getElementById("cropCount");
 
 navItems.forEach((item) => {
   item.addEventListener("click", () => {
@@ -55,7 +57,42 @@ const greenhouseBeds = [
   { x: 460, y: 290, w: 220, h: 50, plantSize: 66, count: 5 },
   { x: 702, y: 297, w: 106, h: 42, plantSize: 53, count: 3 }
 ];
+const cropProfiles = [
+  { name: "Butterhead", health: 94, growth: 73 },
+  { name: "Romaine", health: 86, growth: 48 },
+  { name: "Basil", health: 69, growth: 31 },
+  { name: "Spinach", health: 91, growth: 84 },
+  { name: "Kale", health: 78, growth: 58 },
+  { name: "Cherry tomato", health: 96, growth: 66 },
+  { name: "Sweet pepper", health: 82, growth: 39 },
+  { name: "Cucumber", health: 72, growth: 22 },
+  { name: "Green bean", health: 89, growth: 91 },
+  { name: "Zucchini", health: 63, growth: 52 },
+  { name: "Mint", health: 93, growth: 77 },
+  { name: "Arugula", health: 76, growth: 44 },
+  { name: "Coriander", health: 88, growth: 18 }
+];
+let nextCropProfile = 0;
+const greenhouseCrops = greenhouseBeds.flatMap((bed, bedIndex) =>
+  Array.from({ length: bed.count }, (_, plantIndex) => {
+    const profile = cropProfiles[nextCropProfile];
+    const crop = {
+      id: `crop-${nextCropProfile + 1}`,
+      name: profile.name,
+      zone: `Zone ${String.fromCharCode(65 + bedIndex)}`,
+      health: profile.health,
+      growth: profile.growth,
+      growthRate: .018,
+      x: bed.x + 24 + plantIndex * ((bed.w - 48) / Math.max(1, bed.count - 1)),
+      y: bed.y + 10,
+      baseSize: bed.plantSize * (1 - (Math.abs(plantIndex - (bed.count - 1) / 2) * .08))
+    };
+    nextCropProfile += 1;
+    return crop;
+  })
+);
 const greenhouseKeys = new Set();
+let selectedCropId = null;
 const greenhousePlayer = {
   x: 160,
   y: 374,
@@ -66,6 +103,77 @@ const greenhousePlayer = {
   walking: false,
   walkPhase: 0
 };
+
+function getCropStage(growth) {
+  if (growth < 30) return "Seedling";
+  if (growth < 70) return "Growing";
+  if (growth < 100) return "Maturing";
+  return "Mature";
+}
+
+function getCropHealthStatus(health) {
+  if (health < 55) return "Needs care";
+  if (health < 75) return "Fair";
+  return "Healthy";
+}
+
+function refreshCropCard(card, crop) {
+  const growthPercent = Math.floor(crop.growth);
+  const healthPercent = Math.round(crop.health);
+  const healthStatus = getCropHealthStatus(crop.health);
+  card.querySelector(".crop-stage").textContent = getCropStage(crop.growth);
+  card.querySelector(".crop-growth-value").textContent = `${growthPercent}%`;
+  card.querySelector(".crop-growth-track i").style.setProperty("--value", `${growthPercent}%`);
+  card.querySelector(".crop-health-value").textContent = `${healthPercent}%`;
+  card.querySelector(".crop-health-track i").style.setProperty("--value", `${healthPercent}%`);
+  card.querySelector(".crop-health-label").textContent = healthStatus;
+  card.classList.toggle("health-fair", healthStatus === "Fair");
+  card.classList.toggle("health-poor", healthStatus === "Needs care");
+  card.classList.toggle("selected", crop.id === selectedCropId);
+  card.setAttribute(
+    "aria-label",
+    `${crop.name}, ${crop.zone}, ${getCropStage(crop.growth)}, ${growthPercent}% grown, ${healthPercent}% health, ${healthStatus}`
+  );
+  card.setAttribute("aria-pressed", crop.id === selectedCropId ? "true" : "false");
+}
+
+function createCropCard(crop, index) {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "crop-status-card";
+  card.dataset.cropId = crop.id;
+  card.innerHTML = `
+    <span class="crop-card-title">
+      <span class="crop-index">${String(index + 1).padStart(2, "0")}</span>
+      <span class="crop-card-name"><strong></strong><small></small></span>
+    </span>
+    <span class="crop-card-growth"><span class="crop-stage"></span><strong class="crop-growth-value"></strong></span>
+    <span class="crop-growth-track"><i></i></span>
+    <span class="crop-card-health">
+      <span class="crop-health-label"></span>
+      <span class="crop-health-track"><i></i></span>
+      <strong class="crop-health-value"></strong>
+    </span>`;
+  card.querySelector(".crop-card-name strong").textContent = crop.name;
+  card.querySelector(".crop-card-name small").textContent = crop.zone;
+  refreshCropCard(card, crop);
+  return card;
+}
+
+function renderCropStatusCards() {
+  cropCount.textContent = `${greenhouseCrops.length} crops monitored`;
+  const fragment = document.createDocumentFragment();
+  greenhouseCrops.forEach((crop, index) => fragment.appendChild(createCropCard(crop, index)));
+  cropStatusGrid.replaceChildren(fragment);
+}
+
+function selectCrop(cropId) {
+  selectedCropId = cropId;
+  cropStatusGrid.querySelectorAll(".crop-status-card").forEach((card) => {
+    const crop = greenhouseCrops.find((item) => item.id === card.dataset.cropId);
+    if (crop) refreshCropCard(card, crop);
+  });
+}
 
 function playerCollidesAt(x, y) {
   const playerBounds = {
@@ -118,6 +226,14 @@ function updateGreenhousePlayer(deltaTime, timestamp) {
 
   greenhousePlayer.walking = moved;
   if (moved) greenhousePlayer.walkPhase = timestamp / 90;
+}
+
+function updateCropGrowth(deltaTime) {
+  greenhouseCrops.forEach((crop) => {
+    if (crop.growth < 100) {
+      crop.growth = Math.min(100, crop.growth + crop.growthRate * (crop.health / 100) * deltaTime);
+    }
+  });
 }
 
 function drawGreenhousePlayer(context) {
@@ -197,7 +313,12 @@ function drawLeaf(context, x, y, angle, scale, color) {
   context.restore();
 }
 
-function drawPlant(context, x, y, size, sway) {
+function drawPlant(context, x, y, size, sway, health) {
+  const leafColors = health < 55
+    ? ["#a1a46b", "#92985d", "#b2b47a", "#9aa367", "#b2b47a"]
+    : health < 75
+      ? ["#83a36a", "#75965f", "#9ab879", "#7d9f67", "#97b47a"]
+      : ["#75a66d", "#64945f", "#8bb77b", "#6e9e67", "#8ab67b"];
   context.save();
   context.translate(x, y);
   context.strokeStyle = "#557b54";
@@ -210,11 +331,11 @@ function drawPlant(context, x, y, size, sway) {
 
   const topX = sway * 12;
   const topY = -size;
-  drawLeaf(context, topX, topY + size * .22, -.9 + sway * .15, size / 38, "#75a66d");
-  drawLeaf(context, topX, topY + size * .37, 1.05 + sway * .12, size / 40, "#64945f");
-  drawLeaf(context, topX * .68, topY + size * .56, -.85 + sway * .1, size / 47, "#8bb77b");
-  drawLeaf(context, topX * .68, topY + size * .69, 1 + sway * .1, size / 48, "#6e9e67");
-  drawLeaf(context, topX, topY, -.2, size / 43, "#8ab67b");
+  drawLeaf(context, topX, topY + size * .22, -.9 + sway * .15, size / 38, leafColors[0]);
+  drawLeaf(context, topX, topY + size * .37, 1.05 + sway * .12, size / 40, leafColors[1]);
+  drawLeaf(context, topX * .68, topY + size * .56, -.85 + sway * .1, size / 47, leafColors[2]);
+  drawLeaf(context, topX * .68, topY + size * .69, 1 + sway * .1, size / 48, leafColors[3]);
+  drawLeaf(context, topX, topY, -.2, size / 43, leafColors[4]);
   context.restore();
 }
 
@@ -298,7 +419,7 @@ function drawGreenhouse(timestamp) {
     context.stroke();
   }
 
-  greenhouseBeds.forEach((bed, bedIndex) => {
+  greenhouseBeds.forEach((bed) => {
     context.fillStyle = "rgba(52,76,53,.12)";
     context.beginPath();
     context.ellipse(bed.x + bed.w / 2, bed.y + bed.h + 9, bed.w / 2 + 12, 12, 0, 0, Math.PI * 2);
@@ -322,11 +443,21 @@ function drawGreenhouse(timestamp) {
     context.closePath();
     context.fill();
 
-    for (let i = 0; i < bed.count; i += 1) {
-      const plantX = bed.x + 24 + i * ((bed.w - 48) / Math.max(1, bed.count - 1));
-      const plantY = bed.y + 10;
-      const plantScale = 1 - (Math.abs(i - (bed.count - 1) / 2) * .08);
-      drawPlant(context, plantX, plantY, bed.plantSize * plantScale, sway * (bedIndex % 2 ? 1 : -1));
+  });
+
+  greenhouseCrops.forEach((crop) => {
+    const plantSize = crop.baseSize * (.5 + crop.growth / 200);
+    drawPlant(context, crop.x, crop.y, plantSize, sway * (crop.zone === "Zone B" ? 1 : -1), crop.health);
+
+    if (crop.id === selectedCropId) {
+      context.save();
+      context.beginPath();
+      context.ellipse(crop.x, crop.y - plantSize * .5, 23, plantSize * .7, 0, 0, Math.PI * 2);
+      context.strokeStyle = "rgba(255,255,255,.9)";
+      context.lineWidth = 2;
+      context.setLineDash([5, 4]);
+      context.stroke();
+      context.restore();
     }
   });
 
@@ -351,7 +482,23 @@ function resizeGreenhouseCanvas() {
 const greenhouseResizeObserver = new ResizeObserver(resizeGreenhouseCanvas);
 greenhouseResizeObserver.observe(greenhouseCanvas);
 
+renderCropStatusCards();
 greenhouseCanvas.addEventListener("pointerdown", () => greenhouseCanvas.focus());
+greenhouseCanvas.addEventListener("click", (event) => {
+  const bounds = greenhouseCanvas.getBoundingClientRect();
+  const sceneX = (event.clientX - bounds.left) / bounds.width * greenhouseScene.width;
+  const sceneY = (event.clientY - bounds.top) / bounds.height * greenhouseScene.height;
+  const selectedCrop = greenhouseCrops
+    .map((crop) => ({ crop, distance: Math.hypot(crop.x - sceneX, crop.y - sceneY) }))
+    .filter(({ distance }) => distance < 24)
+    .sort((a, b) => a.distance - b.distance)[0];
+
+  if (selectedCrop) selectCrop(selectedCrop.crop.id);
+});
+cropStatusGrid.addEventListener("click", (event) => {
+  const card = event.target.closest(".crop-status-card");
+  if (card) selectCrop(card.dataset.cropId);
+});
 document.addEventListener("keydown", (event) => {
   if (document.activeElement !== greenhouseCanvas) return;
 
@@ -366,12 +513,21 @@ greenhouseCanvas.addEventListener("blur", () => greenhouseKeys.clear());
 window.addEventListener("blur", () => greenhouseKeys.clear());
 
 let previousGreenhouseFrame = 0;
+let lastCropCardUpdate = 0;
 function renderGreenhouse(timestamp) {
   const deltaTime = previousGreenhouseFrame
     ? Math.min((timestamp - previousGreenhouseFrame) / 1000, .05)
     : 0;
   previousGreenhouseFrame = timestamp;
   updateGreenhousePlayer(deltaTime, timestamp);
+  updateCropGrowth(deltaTime);
+  if (timestamp - lastCropCardUpdate >= 1000) {
+    greenhouseCrops.forEach((crop) => {
+      const card = cropStatusGrid.querySelector(`[data-crop-id="${crop.id}"]`);
+      if (card) refreshCropCard(card, crop);
+    });
+    lastCropCardUpdate = timestamp;
+  }
   drawGreenhouse(timestamp);
   window.requestAnimationFrame(renderGreenhouse);
 }
