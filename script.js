@@ -40,6 +40,10 @@ const objectiveProgressBar = document.getElementById("objectiveProgressBar");
 const levelTwoPanel = document.getElementById("levelTwoPanel");
 const levelOneReturnButton = document.getElementById("levelOneReturnButton");
 const levelTwoStatus = document.getElementById("levelTwoStatus");
+const levelTwoResult = document.getElementById("levelTwoResult");
+const levelTwoResultMark = document.getElementById("levelTwoResultMark");
+const levelTwoResultHeading = document.getElementById("levelTwoResultHeading");
+const levelTwoResultMessage = document.getElementById("levelTwoResultMessage");
 const hazardPhaseLabel = document.getElementById("hazardPhaseLabel");
 const activeHazardList = document.getElementById("activeHazardList");
 const waterReserveValue = document.getElementById("waterReserveValue");
@@ -47,6 +51,7 @@ const waterReserveBar = document.getElementById("waterReserveBar");
 const energyReserveValue = document.getElementById("energyReserveValue");
 const energyReserveBar = document.getElementById("energyReserveBar");
 const levelTwoStartButton = document.getElementById("levelTwoStartButton");
+const levelTwoRestartButton = document.getElementById("levelTwoRestartButton");
 const levelTwoControlsButton = document.getElementById("levelTwoControlsButton");
 const levelOneProgress = { adjustedControls: new Set(), unlocked: false };
 const gameScore = { points: 0 };
@@ -63,6 +68,8 @@ const levelTwoState = {
   energy: 100,
   currentHazards: [],
   cropSnapshot: null,
+  scoreSnapshot: null,
+  failedCropName: null,
   lastUiUpdate: 0
 };
 const levelTwoHazards = {
@@ -596,6 +603,7 @@ function renderActiveHazards() {
 }
 
 function renderLevelTwoStatus() {
+  const hasResult = levelTwoState.complete || levelTwoState.failed;
   const phase = levelTwoHazardPatterns[levelTwoState.phaseIndex];
   const phaseRemaining = levelTwoState.phaseIndex < 0
     ? levelTwoState.phaseDuration
@@ -620,6 +628,21 @@ function renderLevelTwoStatus() {
           ? "Challenge paused. Resume when you are ready."
           : "Start the challenge to begin the first hazard pattern.";
 
+  levelTwoResult.hidden = !hasResult;
+  levelTwoResult.classList.toggle("win", levelTwoState.complete);
+  levelTwoResult.classList.toggle("loss", levelTwoState.failed);
+  levelTwoResultMark.textContent = levelTwoState.complete ? "✓" : "!";
+  levelTwoResultHeading.textContent = levelTwoState.complete
+    ? "Level 2 complete — greenhouse protected!"
+    : levelTwoState.failed
+      ? "Challenge over — a crop needs recovery."
+      : "";
+  levelTwoResultMessage.textContent = levelTwoState.complete
+    ? "All 13 crops stayed above 25% health through every hazard. Restart Level 2 to play again."
+    : levelTwoState.failed
+      ? `${levelTwoState.failedCropName || "A crop"} reached 25% health. Adjust the controls, then restart the challenge.`
+      : "";
+
   waterReserveValue.textContent = `${Math.round(levelTwoState.water)}%`;
   waterReserveBar.style.width = `${levelTwoState.water}%`;
   waterReserveBar.parentElement.parentElement.classList.toggle("low", levelTwoState.water < 45);
@@ -628,14 +651,18 @@ function renderLevelTwoStatus() {
   energyReserveBar.style.width = `${levelTwoState.energy}%`;
   energyReserveBar.parentElement.parentElement.classList.toggle("low", levelTwoState.energy < 45);
   energyReserveBar.parentElement.parentElement.classList.toggle("critical", levelTwoState.energy < 20);
-  levelTwoStartButton.disabled = levelTwoState.active;
+  levelTwoStartButton.disabled = levelTwoState.active || hasResult;
   levelTwoStartButton.textContent = levelTwoState.active
     ? "Challenge in progress"
-    : levelTwoState.started && !levelTwoState.complete && !levelTwoState.failed
+    : levelTwoState.complete
+      ? "Level complete"
+      : levelTwoState.failed
+        ? "Challenge ended"
+        : levelTwoState.started
       ? "Resume challenge"
-      : levelTwoState.complete || levelTwoState.failed
-        ? "Try again"
         : "Start Level 2";
+  levelTwoRestartButton.hidden = !levelTwoState.started;
+  levelTwoRestartButton.disabled = !levelTwoState.started;
 
   renderActiveHazards();
   renderGameHud();
@@ -668,6 +695,7 @@ function updateLevelTwoChallenge(deltaTime) {
   const criticalCrop = greenhouseCrops.find((crop) => crop.health <= 25);
   if (criticalCrop) {
     levelTwoState.failed = true;
+    levelTwoState.failedCropName = criticalCrop.name;
     levelTwoState.active = false;
   } else if (levelTwoState.elapsed >= levelTwoState.duration) {
     levelTwoState.complete = true;
@@ -698,17 +726,20 @@ function startLevelTwoChallenge() {
       health: crop.health,
       growth: crop.growth
     }));
-  } else if (levelTwoState.complete || levelTwoState.failed) {
+    levelTwoState.scoreSnapshot = gameScore.points;
+  } else {
     greenhouseCrops.forEach((crop, index) => {
       crop.health = levelTwoState.cropSnapshot[index].health;
       crop.growth = levelTwoState.cropSnapshot[index].growth;
     });
+    gameScore.points = levelTwoState.scoreSnapshot;
   }
 
   levelTwoState.started = true;
   levelTwoState.active = true;
   levelTwoState.complete = false;
   levelTwoState.failed = false;
+  levelTwoState.failedCropName = null;
   levelTwoState.elapsed = 0;
   levelTwoState.water = 100;
   levelTwoState.energy = 100;
@@ -1015,8 +1046,8 @@ levelTwoButton.addEventListener("click", () => {
   showLevelTwo();
 });
 levelTwoStartButton.addEventListener("click", () => {
-  if (levelTwoState.active) return;
-  if (!levelTwoState.started || levelTwoState.complete || levelTwoState.failed) {
+  if (levelTwoState.active || levelTwoState.complete || levelTwoState.failed) return;
+  if (!levelTwoState.started) {
     startLevelTwoChallenge();
   } else {
     levelTwoState.active = true;
@@ -1025,6 +1056,9 @@ levelTwoStartButton.addEventListener("click", () => {
     refreshEnvironmentReadings(true);
     renderLevelTwoStatus();
   }
+});
+levelTwoRestartButton.addEventListener("click", () => {
+  if (levelTwoState.started) startLevelTwoChallenge();
 });
 levelOneReturnButton.addEventListener("click", showLevelOne);
 levelTwoControlsButton.addEventListener("click", () => {
