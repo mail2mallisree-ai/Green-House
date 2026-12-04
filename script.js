@@ -1051,6 +1051,7 @@ function resizeGreenhouseCanvas() {
   drawGreenhouse(0);
 }
 
+drawGreenhouseBackground();
 const greenhouseResizeObserver = new ResizeObserver(resizeGreenhouseCanvas);
 greenhouseResizeObserver.observe(greenhouseCanvas);
 
