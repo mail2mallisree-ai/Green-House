@@ -664,15 +664,13 @@ function showLevelTwo() {
 
   levelOnePanel.hidden = true;
   levelTwoPanel.hidden = false;
-  if (!levelTwoState.started || levelTwoState.complete || levelTwoState.failed) {
-    startLevelTwoChallenge();
-  } else if (!levelTwoState.active) {
+  if (levelTwoState.started && !levelTwoState.active && !levelTwoState.complete && !levelTwoState.failed) {
     levelTwoState.active = true;
     setLevelTwoPatternFromElapsed();
     applyGreenhouseConditions();
     refreshEnvironmentReadings(true);
-    renderLevelTwoStatus();
   }
+  renderLevelTwoStatus();
   levelTwoPanel.scrollIntoView({ block: "start", behavior: greenhouseMotionPreference.matches ? "auto" : "smooth" });
 }
 
@@ -954,10 +952,25 @@ refreshGreenhouseConditions();
   });
 });
 levelTwoButton.addEventListener("click", () => {
-  if (!levelOneProgress.unlocked) return;
-  toast.textContent = "Level 2 unlocked — new challenges coming soon";
-  toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 2800);
+  showLevelTwo();
+});
+levelTwoStartButton.addEventListener("click", () => {
+  if (levelTwoState.active) return;
+  if (!levelTwoState.started || levelTwoState.complete || levelTwoState.failed) {
+    startLevelTwoChallenge();
+  } else {
+    levelTwoState.active = true;
+    setLevelTwoPatternFromElapsed();
+    applyGreenhouseConditions();
+    refreshEnvironmentReadings(true);
+    renderLevelTwoStatus();
+  }
+});
+levelOneReturnButton.addEventListener("click", showLevelOne);
+levelTwoControlsButton.addEventListener("click", () => {
+  const controlsPanel = document.getElementById("environmentControlsPanel");
+  controlsPanel.scrollIntoView({ block: "center", behavior: greenhouseMotionPreference.matches ? "auto" : "smooth" });
+  controlsPanel.focus();
 });
 greenhouseCanvas.addEventListener("pointerdown", () => greenhouseCanvas.focus());
 greenhouseCanvas.addEventListener("click", (event) => {
@@ -987,6 +1000,7 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("keyup", (event) => greenhouseKeys.delete(event.key.toLowerCase()));
 greenhouseCanvas.addEventListener("blur", () => greenhouseKeys.clear());
 window.addEventListener("blur", () => greenhouseKeys.clear());
+renderLevelTwoStatus();
 
 let previousGreenhouseFrame = 0;
 let lastCropCardUpdate = 0;
@@ -996,7 +1010,11 @@ function renderGreenhouse(timestamp) {
     : 0;
   previousGreenhouseFrame = timestamp;
   updateGreenhousePlayer(deltaTime, timestamp);
-  updateCropGrowth(deltaTime);
+  if (levelTwoState.active) {
+    updateLevelTwoChallenge(deltaTime);
+  } else {
+    updateCropGrowth(deltaTime);
+  }
   if (timestamp - lastCropCardUpdate >= 1000) {
     greenhouseCrops.forEach((crop) => {
       const card = cropStatusGrid.querySelector(`[data-crop-id="${crop.id}"]`);
