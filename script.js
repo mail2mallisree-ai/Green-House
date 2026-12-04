@@ -595,10 +595,10 @@ function updateLevelTwoChallenge(deltaTime) {
   levelTwoState.currentHazards = levelTwoHazardPatterns[phaseIndex].hazards;
 
   const hazards = getHazardEffects();
-  const waterDrain = .12 + Math.max(0, greenhouseControlSettings.moisture - 45) * .008 + hazards.waterDrain;
-  const energyDrain = .1
-    + greenhouseControlSettings.light * .03
-    + Math.abs(greenhouseControlSettings.temperature - 20) * .012
+  const waterDrain = .18 + Math.max(0, greenhouseControlSettings.moisture - 45) * .018 + hazards.waterDrain;
+  const energyDrain = .12
+    + greenhouseControlSettings.light * .055
+    + Math.abs(greenhouseControlSettings.temperature - 20) * .025
     + hazards.energyDrain;
   levelTwoState.water = Math.max(0, levelTwoState.water - waterDrain * deltaTime);
   levelTwoState.energy = Math.max(0, levelTwoState.energy - energyDrain * deltaTime);
