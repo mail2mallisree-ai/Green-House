@@ -150,7 +150,7 @@ function getCropEnvironmentFit(crop) {
 
 function getCropRequirementsText(crop) {
   const { temperature, light, moisture } = crop.requirements;
-  return `${temperature[0]}–${temperature[1]}°C · ${light[0]}–${light[1]}k lux · ${moisture[0]}–${moisture[1]}% soil`;
+  return `Ideal: ${temperature[0]}–${temperature[1]}°C · ${light[0]}–${light[1]}k lux · ${moisture[0]}–${moisture[1]}% soil`;
 }
 
 function refreshCropCard(card, crop) {
@@ -173,7 +173,7 @@ function refreshCropCard(card, crop) {
   card.classList.toggle("selected", crop.id === selectedCropId);
   card.setAttribute(
     "aria-label",
-    `${crop.name}, ${crop.zone}, ${getCropStage(crop.growth)}, ${growthPercent}% grown, ${healthPercent}% health, ${healthStatus}, environmental fit ${environmentFit}%, ideal ${getCropRequirementsText(crop)}`
+    `${crop.name}, ${crop.zone}, ${getCropStage(crop.growth)}, ${growthPercent}% grown, ${healthPercent}% health, ${healthStatus}, environmental fit ${environmentFit}%, ${getCropRequirementsText(crop)}`
   );
   card.setAttribute("aria-pressed", crop.id === selectedCropId ? "true" : "false");
 }
