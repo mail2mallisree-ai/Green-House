@@ -31,6 +31,13 @@ Use **Pause · Level 1** to leave the challenge; reopening Level 2 resumes it. *
 - Select a crop by clicking it in the canvas or its crop-status card.
 - Adjust light, soil moisture, and temperature with the environment sliders. During Level 2, hazards and limited water/energy supplies affect actual readings shown in the HUD.
 
+## Manual checks
+
+- Focus the canvas and move in all four directions; verify the gardener stops at the greenhouse edges and garden beds.
+- Click a crop's leaves in the canvas, then select another crop from its status card; verify the selected highlight follows the selection.
+- Move each environment slider and confirm the HUD readings and crop fit/health statuses update.
+- Complete Level 1 to unlock Level 2, then test a protected 60-second run, a crop-health failure, and restarting after either result.
+
 ## HUD and scoring
 
 The game HUD shows the current level, score, remaining time, average and lowest crop health, and actual light, water, and temperature readings. Level 1 has no time limit; Level 2 counts down from 60 seconds. The progress bar shows the Level 1 objective or Level 2 survival progress.
