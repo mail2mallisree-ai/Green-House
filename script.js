@@ -268,9 +268,6 @@ function refreshGreenhouseConditions(markAdjusted = false) {
   temperatureValue.textContent = greenhouseEnvironment.temperature.toFixed(1);
 
   if (markAdjusted) {
-    [lightControl, waterControl, temperatureControl].forEach((control) => {
-      levelOneProgress.adjustedControls.add(control.id);
-    });
     [temperatureTrend, soilMoistureTrend, lightLevelTrend].forEach((trend) => {
       trend.textContent = "Adjusted manually";
       trend.classList.remove("positive", "negative");
@@ -617,7 +614,12 @@ renderCropStatusCards();
 refreshGreenhouseConditions();
 [lightControl, waterControl, temperatureControl].forEach((control) => {
   control.addEventListener("input", () => {
-    if (Number(control.value) !== greenhouseEnvironment[control.id === "lightControl" ? "light" : control.id === "waterControl" ? "moisture" : "temperature"]) {
+    const environmentKey = {
+      lightControl: "light",
+      waterControl: "moisture",
+      temperatureControl: "temperature"
+    }[control.id];
+    if (Number(control.value) !== greenhouseEnvironment[environmentKey]) {
       levelOneProgress.adjustedControls.add(control.id);
     }
     refreshGreenhouseConditions(true);
