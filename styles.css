@@ -124,19 +124,41 @@ button { cursor: pointer; }
 .menu-button { display: none; }
 
 .content { max-width: 1500px; margin: 0 auto; padding: 26px 42px 40px; }
-.status-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+.game-hud { padding: 14px; }
+.game-hud-primary { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.game-hud-key { min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 5px; border: 1px solid #e8eee9; border-radius: 9px; padding: 10px 14px; background: #f8faf8; }
+.game-hud-key p { margin: 0; color: var(--muted); font-size: 10px; }
+.game-hud-key strong { color: var(--green-900); font-family: "Manrope", sans-serif; font-size: 18px; line-height: 1.15; }
+.game-hud-key strong small { color: #7d8882; font-family: "DM Sans", sans-serif; font-size: 9px; font-weight: 600; }
+.game-hud-readings { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 10px; }
 .metric-card { min-height: 126px; display: flex; align-items: center; gap: 15px; border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: white; box-shadow: 0 3px 14px rgba(34,67,52,.025); }
+.game-hud-readings .metric-card { min-width: 0; min-height: 112px; gap: 10px; padding: 13px; }
 .metric-icon { flex: 0 0 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; }
 .metric-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .metric-icon.temperature { background: #f8ece2; color: #cc8660; }
 .metric-icon.humidity { background: #e9f1ef; color: #668f89; }
 .metric-icon.soil { background: #edf2df; color: #7b9455; }
 .metric-icon.light { background: #f7f0d9; color: #c49a48; }
+.metric-icon.crop-health { background: #edf4e9; color: #63865f; }
 .metric-card p { margin: 0 0 5px; color: var(--muted); font-size: 12px; }
 .metric-card h2 { margin: 0 0 4px; font-family: "Manrope", sans-serif; font-size: 25px; }
 .metric-card h2 span { margin-left: 3px; color: #66716c; font-family: "DM Sans"; font-size: 12px; font-weight: 500; }
 .metric-card h2 .metric-reading { margin: 0; color: var(--ink); font-family: "Manrope", sans-serif; font-size: 25px; font-weight: 700; }
 .metric-card small { font-size: 9.5px; }
+.game-hud-readings .metric-card p { font-size: 10px; }
+.game-hud-readings .metric-card h2 { font-size: 20px; }
+.game-hud-readings .metric-card h2 .metric-reading { font-size: 20px; }
+.game-hud-readings .metric-card h2 span { font-size: 10px; }
+.game-hud-readings .metric-card small { font-size: 8px; }
+.game-hud-health-track { display: block; width: 100%; height: 4px; overflow: hidden; margin-top: 6px; border-radius: 5px; background: #e7eee6; }
+.game-hud-health-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: #6b9478; transition: width .25s ease; }
+.game-hud-readings .metric-card.crop-health-warning .game-hud-health-track i { background: #c58364; }
+.game-hud-progress { margin-top: 10px; border-radius: 9px; padding: 10px 12px; background: #f2f6f1; }
+.game-hud-progress-copy { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #708078; font-size: 9px; }
+.game-hud-progress-copy strong { color: #4b7454; font-family: "Manrope", sans-serif; font-size: 12px; }
+.game-hud-progress-track { height: 5px; overflow: hidden; margin-top: 6px; border-radius: 8px; background: #dfe8df; }
+.game-hud-progress-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: #6c9874; transition: width .25s ease; }
+.game-hud-progress > small { display: block; margin-top: 5px; color: #89948d; font-size: 8px; }
 .positive { color: #6b9478; } .negative { color: #c58364; } .neutral { color: #7d8882; }
 
 .level-one-panel { margin-top: 16px; padding: 18px 20px 20px; }
@@ -176,9 +198,6 @@ button { cursor: pointer; }
 .level-two-objective { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 13px; border-radius: 9px; padding: 12px; background: #f7f3e9; }
 .level-two-objective-copy { display: flex; flex-direction: column; gap: 5px; }
 .level-two-objective-copy strong { color: #624d34; font-size: 10px; }
-.level-two-timer { flex: 0 0 150px; color: #7d684b; font-family: "Manrope", sans-serif; font-size: 17px; font-weight: 700; text-align: right; }
-.level-two-timer-track { display: block; height: 5px; overflow: hidden; margin-top: 5px; border-radius: 9px; background: #e8dfcb; }
-.level-two-timer-track i { display: block; width: 100%; height: 100%; border-radius: inherit; background: #c28b4d; transition: width .25s linear; }
 .level-two-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 16px 0 8px; }
 .level-two-section-heading h3 { margin: 0; color: #39473e; font-size: 10px; }
 .level-two-section-heading > span { color: #9ba69f; font-size: 8px; text-align: right; }
@@ -326,7 +345,7 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
 .toast.show { transform: translateY(0); opacity: 1; }
 
 @media (max-width: 1100px) {
-  .status-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .game-hud-readings { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .tutorial-guide p { font-size: 7.5px; }
   .crop-status-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr); }
@@ -354,8 +373,18 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .topbar .eyebrow, .add-button { display: none; }
   .topbar h1 { font-size: 17px; }
   .content { padding: 14px; }
-  .status-grid { grid-template-columns: 1fr; gap: 10px; }
-  .metric-card { min-height: 108px; }
+  .game-hud { padding: 10px; }
+  .game-hud-primary { gap: 6px; }
+  .game-hud-key { min-height: 62px; padding: 8px; }
+  .game-hud-key p { font-size: 8px; }
+  .game-hud-key strong { font-size: 14px; }
+  .game-hud-readings { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+  .game-hud-readings .metric-card { min-height: 104px; gap: 7px; padding: 9px; }
+  .game-hud-readings .metric-icon { flex-basis: 34px; height: 34px; }
+  .game-hud-readings .metric-icon svg { width: 18px; height: 18px; }
+  .game-hud-readings .metric-card p { font-size: 9px; }
+  .game-hud-readings .metric-card h2, .game-hud-readings .metric-card h2 .metric-reading { font-size: 17px; }
+  .game-hud-readings .metric-card h2 span { font-size: 8px; }
   .level-one-panel { margin-top: 10px; padding: 14px; }
   .level-two-panel { margin-top: 10px; padding: 14px; }
   .level-title h2 { font-size: 13px; }
@@ -363,7 +392,6 @@ th:last-child, td:last-child { width: 55px; text-align: center; }
   .level-objective { align-items: stretch; flex-direction: column; gap: 10px; }
   .objective-progress { flex-basis: auto; text-align: left; }
   .level-two-objective { align-items: stretch; flex-direction: column; gap: 8px; }
-  .level-two-timer { flex-basis: auto; text-align: left; }
   .level-two-resources { grid-template-columns: 1fr; gap: 7px; }
   .level-two-actions { align-items: stretch; flex-direction: column; }
   .tutorial-guide { padding: 9px; }
